@@ -67,7 +67,7 @@ Base checkpoint の voice clone は、24 kHz / mono / finite float32 / `[-1, 1]`
 ```python
 import asyncio
 
-from speechflow.core import AudioData
+from speechflow import AudioData
 from speechflow.qwen3 import Qwen3CloneTTSEngine, Qwen3ModelSource
 
 
@@ -105,7 +105,7 @@ CustomVoice と Clone の `get()` と `stream()` は、`max_new_tokens` を省�
 
 `engine.capabilities` と `engine.health()` は同期で手元の値を返します。CustomVoice の `engine.list_voices()` も同期の読み取りで、用意の後に model の speaker を返します。用意の前と閉じた後の声の一覧は `EngineStateError` になり、一覧の取得で model を読み込みません。Clone は声の一覧を持たず、`capabilities.voice_listing` は false です。両 engine は 10 言語の自動判定と逐次の合成を申告し、Clone だけが参照音声による声の作成を申告します。
 
-engine の仕事をする操作は非同期です。同期の code から一連の非同期処理を呼ぶ場合は、core の `speechflow.core.run_sync()` を使えます。engine の失敗は共通の error 体系に従い、環境や native の部品の不足は `EnvironmentUnavailableError`、合成と資源の解放の失敗は `InferenceError`、中身のある text から音声が得られなかった時は `EmptyOutputError` になります。
+engine の仕事をする操作は非同期です。同期の code から一連の非同期処理を呼ぶ場合は、core の `speechflow.run_sync()` を使えます。engine の失敗は共通の error 体系に従い、環境や native の部品の不足は `EnvironmentUnavailableError`、合成と資源の解放の失敗は `InferenceError`、中身のある text から音声が得られなかった時は `EmptyOutputError` になります。
 
 同梱 catalog は CustomVoice / Base、0.6B / 1.7B、Q4_K_M / Q8_0 の 8 pair を識別します。`pending` は record 未採用、`qualified` は pass record 採用、`failed` は fail record 採用です。catalog で識別できても pass record がない pair を `qualified` または `supported` とは表示しません。
 
