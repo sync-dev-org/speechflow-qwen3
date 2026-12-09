@@ -12,9 +12,9 @@
     "core_wheel": "speechflow-0.21.1-py3-none-any.whl",
     "core_wheel_sha256": "5cd67720797f0206926b181dd5237fd1103aafcbb93f0342c6d2239452eaa51c",
     "module_import_path": "lib/python3.12/site-packages/speechflow/qwen3/__init__.py",
-    "module_wheel": "speechflow_qwen3-0.6.7-py3-none-manylinux_2_28_x86_64.whl",
-    "module_wheel_sha256": "d42b960960993d938d76ccd718d41a769f953d16104490456f90f6d0b1016c1f",
-    "release_tag": "v0.6.7",
+    "module_wheel": "speechflow_qwen3-0.7.0-py3-none-manylinux_2_28_x86_64.whl",
+    "module_wheel_sha256": "2ab01d06d6e3f0f7997d780e3b005ee79521567724dc71ff2db9f4402fe276b9",
+    "release_tag": "v0.7.0",
     "repository": "sync-dev-org/speechflow-qwen3"
   },
   "environment": {
@@ -63,7 +63,7 @@
         "status": "pass"
       },
       "isolated_import": {
-        "detail": "module import=lib/python3.12/site-packages/speechflow/qwen3/__init__.py; distribution=speechflow-qwen3 0.6.7; wheel=speechflow_qwen3-0.6.7-py3-none-manylinux_2_28_x86_64.whl; prefix=active runtime",
+        "detail": "module import=lib/python3.12/site-packages/speechflow/qwen3/__init__.py; distribution=speechflow-qwen3 0.7.0; wheel=speechflow_qwen3-0.7.0-py3-none-manylinux_2_28_x86_64.whl; prefix=active runtime",
         "status": "pass"
       },
       "manifest_load": {
@@ -97,34 +97,34 @@
     },
     "measurements": {
       "base_conditioning_seconds": null,
-      "cold_load_seconds": 3.710654438007623,
+      "cold_load_seconds": 2.11713569398853,
       "gpu_memory": {
-        "baseline_mib": 1224.1171875,
+        "baseline_mib": 2713.35546875,
         "errors": [],
         "expected_sample_count": 7,
         "peak_delta_mib": 3907.09765625,
-        "peak_total_mib": 5131.21484375,
+        "peak_total_mib": 6620.453125,
         "poll_interval_seconds": 0.0,
         "sample_count": 7
       },
-      "peak_rss_bytes": 3209224192,
+      "peak_rss_bytes": 3210887168,
       "streaming": {
         "audio_seconds": 4.88,
         "samples": 117120,
-        "ttfa_seconds": 0.0475567439571023,
-        "wall_rtf": 0.15057150797429877,
-        "wall_seconds": 0.734788958914578
+        "ttfa_seconds": 0.05564981899806298,
+        "wall_rtf": 0.1505761631140886,
+        "wall_seconds": 0.7348116759967525
       },
       "warm_get": {
         "audio_seconds": 4.88,
         "samples": 117120,
         "trial_wall_seconds": [
-          0.6741163581609726,
-          0.6621395188849419,
-          0.6448860308155417
+          0.6565564899938181,
+          0.6621761459973641,
+          0.634846850996837
         ],
-        "wall_rtf": 0.13532390081020879,
-        "wall_seconds": 0.6603806359538188
+        "wall_rtf": 0.13344122178879914,
+        "wall_seconds": 0.6511931623293398
       }
     },
     "run_input": {
@@ -143,7 +143,7 @@
       "warm_up": "model load completed before measured synthesis"
     }
   },
-  "executed_at": "2026-12-04T03:59:59+09:00",
+  "executed_at": "2026-12-10T02:01:17+09:00",
   "failure": null,
   "model": {
     "codec": "qwen-tokenizer-12hz-Q8_0.gguf",
