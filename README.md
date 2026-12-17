@@ -103,7 +103,9 @@ CustomVoice と Clone の `get()` と `stream()` は、`max_new_tokens` を省�
 
 `get()` / `stream()` は float32、24,000 Hz、mono の `AudioData` を返します。合成の前には `prepare()` が必要です。`async with engine` も model を用意し、終了時に閉じます。用意の前の合成は `EngineStateError`、閉じた後の合成は `EngineClosedError` になります。`prepare()` を繰り返しても読み込みは繰り返しません。用意の時間の上限は利用側が `asyncio.timeout()` などで付けます。取り消した操作は native の仕事が実際に終わるまで待つため、上限を超えて戻る場合があります。
 
-`engine.capabilities` と `engine.health()` は同期で手元の値を返します。CustomVoice の `engine.list_voices()` も同期の読み取りで、用意の後に model の speaker を返します。用意の前と閉じた後の声の一覧は `EngineStateError` になり、一覧の取得で model を読み込みません。Clone は声の一覧を持たず、`capabilities.voice_listing` は false です。両 engine は 10 言語の自動判定と逐次の合成を申告し、Clone だけが参照音声による声の作成を申告します。
+`engine.capabilities` と `engine.health()` は同期で手元の値を返します。CustomVoice の `engine.list_voices()` も同期の読み取りで、用意の後に model の speaker を返します。用意の前と閉じた後の声の一覧は `EngineStateError` になり、一覧の取得で model を読み込みません。Clone は声の一覧を持たず、`capabilities.voice_listing` は false です。両 engine は 10 言語の自動判定に対応し、Clone は参照音声による声の作成にも対応します。
+
+両 engine は構築時に `max_batch` を keyword argument として受け取ります。既定は `1` です。この値を native の batch サイズに設定し、`engine.capabilities.max_concurrency` として申告します。`get()` と `stream()` は同じ同時実行枠を使い、枠が埋まっている間は後から来た合成が待機します。
 
 engine の仕事をする操作は非同期です。同期の code から一連の非同期処理を呼ぶ場合は、core の `speechflow.run_sync()` を使えます。engine の失敗は共通の error 体系に従い、環境や native の部品の不足は `EnvironmentUnavailableError`、合成と資源の解放の失敗は `InferenceError`、中身のある text から音声が得られなかった時は `EmptyOutputError` になります。
 
