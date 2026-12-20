@@ -32,6 +32,16 @@ wheel は PTX を同梱しません。したがって未列挙の GPU 世代は 
 
 weights は wheel に含まれません。`Qwen3ModelSource` には talker GGUF と同じ quantization の codec GGUF の absolute path を渡します。constructor は path の構造だけを検査します。`await engine.prepare()` は wheel 同梱 `weights-manifest-v1.json` の basename、byte size、SHA-256 と weights を照合し、model の読み込みと短い試しの推論を行います。manifest の差し替えや照合 bypass はできません。
 
+`qwen3_models()` は対応する model の目録を返します。識別子が分かっている場合は `qwen3_model()` で `Qwen3ModelInfo` を取得できます。`mode`、`talker_file`、`codec_file` で mode とファイル名を確認し、`source(directory)` に配置先の絶対パスを渡すと `Qwen3ModelSource` を作れます。目録の参照と source の作成は、GPU、native library、配置済みの weights がなくても行えます。
+
+```python
+from speechflow.qwen3 import qwen3_model
+
+info = qwen3_model("qwen3-tts-0.6b-customvoice-Q4_K_M")
+print(info.mode, info.talker_file, info.codec_file)
+source = info.source("/models")
+```
+
 CustomVoice checkpoint は built-in speaker を使います。
 
 ```python
