@@ -107,6 +107,8 @@ asyncio.run(synthesize_reference(reference_audio))
 
 CustomVoice と Clone の両方で、`get()` と `stream()` に `do_sample`、`temperature`、`top_k`、`top_p`、`repetition_penalty` を keyword argument として渡せます。これらは呼び出しごとの talker sampling に効きます。`do_sample` は bool、`temperature` と `repetition_penalty` は正の有限数、`top_k` は 0 から 2,147,483,647 までの整数、`top_p` は 0 より大きく 1 以下の有限数を受け付けます。`do_sample=False` は greedy、`top_k=0` と `top_p=1` はそれぞれの制限を使わない指定です。用意した engine に渡した不正な値は、native の合成を始める前に `ConfigurationError` になります。
 
+設定値は `Qwen3CustomVoiceTTSEngine.validate_options(top_p=0.8, language="ja")` や `Qwen3CloneTTSEngine.validate_options(seed=42)` のように、engine の構築や model の読み込みの前に検査できます。両 class method は渡された合成の設定値を同期で検査し、有効な値には `None` を返し、不正な値には合成時と同じ `ConfigurationError` を送出します。Clone の `reference_audio` は省略できます (`None` を含む)。`model` と `voice` の model に依存する照合は合成時に行います。
+
 両 engine の構築時には `codec_chunk_sec` を keyword argument として渡せます。正の有限数だけを受け付け、構築後に変更できません。この値は `get()` の buffered decode の chunk 幅に効き、streaming には効きません。sampling の引数と `codec_chunk_sec` を省いた場合、binding は `qt_tts_default_params` と `qt_init_default_params` が設定した native 既定値をそのまま渡します。
 
 CustomVoice と Clone の `get()` と `stream()` は、`max_new_tokens` を省略した場合 (`None` を含む)、合成の長さに `20 + 係数 × len(text)` frame の上限を設けます (1 frame = 80 ms、係数は `language` が `zh`、`ja`、`ko`、`None` または未指定なら 5、それ以外の受理する言語なら 2)。`max_new_tokens` を明示した場合は、文の長さによる上限に代えて指定値を使います (1 から 2,147,483,647 までの整数)。
