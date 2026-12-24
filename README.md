@@ -113,6 +113,14 @@ CustomVoice と Clone の両方で、`get()` と `stream()` に `do_sample`、`t
 
 CustomVoice と Clone の `get()` と `stream()` は、`max_new_tokens` を省略した場合 (`None` を含む)、合成の長さに `20 + 係数 × len(text)` frame の上限を設けます (1 frame = 80 ms、係数は `language` が `zh`、`ja`、`ko`、`None` または未指定なら 5、それ以外の受理する言語なら 2)。`max_new_tokens` を明示した場合は、文の長さによる上限に代えて指定値を使います (1 から 2,147,483,647 までの整数)。
 
+合成は、まれに文の途中で長い無音に入り、後ろの言葉が欠けることがあります。次の使い方で起きにくくなります。
+
+- 乱れが出る文に略語の点 (「L. paracasei」の「L.」など) がある時は、点を外すか、読む言葉に書き直します
+- `do_sample=False` と低い `temperature` は、無音に入る頻度を上げることがあります。乱れが出る時は、sampling の値を省いて native の既定値を使います
+- 同じ文、同じ設定、同じ `seed` の合成は同じ乱れを繰り返します。合成し直す時は、別の `seed` を渡すか、`seed` を省きます
+
+ゆっくり話すよう `instruct` で指示する時は、文の長さによる上限で文の途中が切れることがあるため (中国語では特に起きやすくなります)、`max_new_tokens` に長めの値を渡します。
+
 `get()` / `stream()` は float32、24,000 Hz、mono の `AudioData` を返します。合成の前には `prepare()` が必要です。`async with engine` も model を用意し、終了時に閉じます。用意の前の合成は `EngineStateError`、閉じた後の合成は `EngineClosedError` になります。`prepare()` を繰り返しても読み込みは繰り返しません。用意の時間の上限は利用側が `asyncio.timeout()` などで付けます。取り消した操作は native の仕事が実際に終わるまで待つため、上限を超えて戻る場合があります。
 
 `engine.capabilities` と `engine.health()` は同期で手元の値を返します。CustomVoice の `engine.list_voices()` も同期の読み取りで、用意の後に model の speaker を返します。用意の前と閉じた後の声の一覧は `EngineStateError` になり、一覧の取得で model を読み込みません。Clone は声の一覧を持たず、`capabilities.voice_listing` は false です。両 engine は 10 言語の自動判定に対応し、Clone は参照音声による声の作成にも対応します。
