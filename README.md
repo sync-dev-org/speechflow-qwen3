@@ -111,15 +111,34 @@ CustomVoice と Clone の両方で、`get()` と `stream()` に `do_sample`、`t
 
 両 engine の構築時には `codec_chunk_sec` を keyword argument として渡せます。正の有限数だけを受け付け、構築後に変更できません。この値は `get()` の buffered decode の chunk 幅に効き、streaming には効きません。sampling の引数と `codec_chunk_sec` を省いた場合、binding は `qt_tts_default_params` と `qt_init_default_params` が設定した native 既定値をそのまま渡します。
 
-CustomVoice と Clone の `get()` と `stream()` は、`max_new_tokens` を省略した場合 (`None` を含む)、合成の長さに `20 + 係数 × len(text)` frame の上限を設けます (1 frame = 80 ms、係数は `language` が `zh`、`ja`、`ko`、`None` または未指定なら 5、それ以外の受理する言語なら 2)。`max_new_tokens` を明示した場合は、文の長さによる上限に代えて指定値を使います (1 から 2,147,483,647 までの整数)。
+CustomVoice と Clone の `get()` と `stream()` は、`max_new_tokens` を省略した場合 (`None` を含む)、合成の長さに `20 + 係数 × len(text)` frame の上限を設けます (1 frame = 80 ms)。ゆっくり話す指示にも対応できるよう、CustomVoice に `instruct` を渡すと、次の表の右列の係数を使います。
 
-合成は、まれに文の途中で長い無音に入り、後ろの言葉が欠けることがあります。次の使い方で起きにくくなります。
+| `language` | `instruct` なし | `instruct` あり |
+|---|---:|---:|
+| `zh`、`None` または未指定 | 5 | 18 |
+| `ja`、`ko` | 5 | 9 |
+| その他の対応言語 | 2 | 4 |
+
+`max_new_tokens` に整数 (1 から 2,147,483,647 まで) を渡すと、その値が上限になります。
+
+### 長い無音と合成のやり直し
+
+`get()` と `stream()` は、合成した音声の先頭、途中、末尾で無音が 2.5 秒を超えると、最初の 2.5 秒を残して超えた分を詰めます。合成の先頭から 20 ms ごとに音の大きさを測り、実効値が −50 dBFS 未満の区間を無音とみなします。指示した間にもこの規則が適用されます。
+
+`seed` を省略した `get()` (`seed=None` を含む) は、次のどちらかに当たると、新しい乱数の種で最大 2 回まで合成し直します。
+
+- 2.5 秒を超える無音があったとき
+- `max_new_tokens` を省略し、無音を詰める前の音声が文の長さから決めた上限に達したとき
+
+待ち時間は最大で合成 3 回分になります。3 回とも条件に当たると、最後の音声の無音を詰めて返します。`stream()` と `seed` に整数を渡した `get()` は一度だけ合成します。長い無音の後の言葉が欠けた場合、無音を詰めても欠けた言葉は戻りません。
+
+次の使い方で、長い無音や言葉の欠けが起きにくくなります。
 
 - 乱れが出る文に略語の点 (「L. paracasei」の「L.」など) がある時は、点を外すか、読む言葉に書き直します
 - `do_sample=False` と低い `temperature` は、無音に入る頻度を上げることがあります。乱れが出る時は、sampling の値を省いて native の既定値を使います
 - 同じ文、同じ設定、同じ `seed` の合成は同じ乱れを繰り返します。合成し直す時は、別の `seed` を渡すか、`seed` を省きます
 
-ゆっくり話すよう `instruct` で指示する時は、文の長さによる上限で文の途中が切れることがあるため (中国語では特に起きやすくなります)、`max_new_tokens` に長めの値を渡します。
+ゆっくり話すよう `instruct` で指示し、文の途中で上限に達する場合は、`max_new_tokens` に長めの値を渡します。
 
 `get()` / `stream()` は float32、24,000 Hz、mono の `AudioData` を返します。合成の前には `prepare()` が必要です。`async with engine` も model を用意し、終了時に閉じます。用意の前の合成は `EngineStateError`、閉じた後の合成は `EngineClosedError` になります。`prepare()` を繰り返しても読み込みは繰り返しません。用意の時間の上限は利用側が `asyncio.timeout()` などで付けます。取り消した操作は native の仕事が実際に終わるまで待つため、上限を超えて戻る場合があります。
 
