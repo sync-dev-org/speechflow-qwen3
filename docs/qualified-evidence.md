@@ -21,14 +21,14 @@ Peak VRAM delta は、その取得時点の最大使用量と基準の差です�
 
 | Model identifier | Gate | Executed at | Architecture | Record | Warm get (s) | Streaming TTFA (s) | Peak RSS (bytes) | Peak VRAM delta (MiB) |
 |---|---|---|---|---|---:|---:|---:|---:|
-| `qwen3-tts-0.6b-customvoice-Q4_K_M` | qualified | 2026-12-25T11:43:58+09:00 | sm_120a | [qwen3-tts-0.6b-customvoice-Q4_K_M--sm_120a.json](qualified-records/qwen3-tts-0.6b-customvoice-Q4_K_M--sm_120a.json) | 0.412 | 0.058 | 1722458112 | 2469.098 |
-| `qwen3-tts-0.6b-customvoice-Q8_0` | qualified | 2026-12-25T11:44:03+09:00 | sm_120a | [qwen3-tts-0.6b-customvoice-Q8_0--sm_120a.json](qualified-records/qwen3-tts-0.6b-customvoice-Q8_0--sm_120a.json) | — | — | — | — |
-| `qwen3-tts-0.6b-base-Q4_K_M` | qualified | 2026-12-25T11:44:20+09:00 | sm_120a | [qwen3-tts-0.6b-base-Q4_K_M--sm_120a.json](qualified-records/qwen3-tts-0.6b-base-Q4_K_M--sm_120a.json) | 0.486 | 0.049 | 1894412288 | 2867.098 |
-| `qwen3-tts-0.6b-base-Q8_0` | qualified | 2026-12-25T11:44:25+09:00 | sm_120a | [qwen3-tts-0.6b-base-Q8_0--sm_120a.json](qualified-records/qwen3-tts-0.6b-base-Q8_0--sm_120a.json) | — | — | — | — |
-| `qwen3-tts-1.7b-customvoice-Q4_K_M` | qualified | 2026-12-25T11:44:08+09:00 | sm_120a | [qwen3-tts-1.7b-customvoice-Q4_K_M--sm_120a.json](qualified-records/qwen3-tts-1.7b-customvoice-Q4_K_M--sm_120a.json) | — | — | — | — |
-| `qwen3-tts-1.7b-customvoice-Q8_0` | qualified | 2026-12-25T11:44:13+09:00 | sm_120a | [qwen3-tts-1.7b-customvoice-Q8_0--sm_120a.json](qualified-records/qwen3-tts-1.7b-customvoice-Q8_0--sm_120a.json) | — | — | — | — |
-| `qwen3-tts-1.7b-base-Q4_K_M` | qualified | 2026-12-25T11:44:31+09:00 | sm_120a | [qwen3-tts-1.7b-base-Q4_K_M--sm_120a.json](qualified-records/qwen3-tts-1.7b-base-Q4_K_M--sm_120a.json) | — | — | — | — |
-| `qwen3-tts-1.7b-base-Q8_0` | qualified | 2026-12-25T11:44:38+09:00 | sm_120a | [qwen3-tts-1.7b-base-Q8_0--sm_120a.json](qualified-records/qwen3-tts-1.7b-base-Q8_0--sm_120a.json) | — | — | — | — |
+| `qwen3-tts-0.6b-customvoice-Q4_K_M` | qualified | 2026-12-25T12:19:28+09:00 | sm_120a | [qwen3-tts-0.6b-customvoice-Q4_K_M--sm_120a.json](qualified-records/qwen3-tts-0.6b-customvoice-Q4_K_M--sm_120a.json) | 0.390 | 0.047 | 1726423040 | 2469.098 |
+| `qwen3-tts-0.6b-customvoice-Q8_0` | qualified | 2026-12-25T12:19:33+09:00 | sm_120a | [qwen3-tts-0.6b-customvoice-Q8_0--sm_120a.json](qualified-records/qwen3-tts-0.6b-customvoice-Q8_0--sm_120a.json) | — | — | — | — |
+| `qwen3-tts-0.6b-base-Q4_K_M` | qualified | 2026-12-25T12:19:49+09:00 | sm_120a | [qwen3-tts-0.6b-base-Q4_K_M--sm_120a.json](qualified-records/qwen3-tts-0.6b-base-Q4_K_M--sm_120a.json) | 0.461 | 0.061 | 1900539904 | 2867.098 |
+| `qwen3-tts-0.6b-base-Q8_0` | qualified | 2026-12-25T12:19:54+09:00 | sm_120a | [qwen3-tts-0.6b-base-Q8_0--sm_120a.json](qualified-records/qwen3-tts-0.6b-base-Q8_0--sm_120a.json) | — | — | — | — |
+| `qwen3-tts-1.7b-customvoice-Q4_K_M` | qualified | 2026-12-25T12:19:37+09:00 | sm_120a | [qwen3-tts-1.7b-customvoice-Q4_K_M--sm_120a.json](qualified-records/qwen3-tts-1.7b-customvoice-Q4_K_M--sm_120a.json) | — | — | — | — |
+| `qwen3-tts-1.7b-customvoice-Q8_0` | qualified | 2026-12-25T12:19:42+09:00 | sm_120a | [qwen3-tts-1.7b-customvoice-Q8_0--sm_120a.json](qualified-records/qwen3-tts-1.7b-customvoice-Q8_0--sm_120a.json) | — | — | — | — |
+| `qwen3-tts-1.7b-base-Q4_K_M` | qualified | 2026-12-25T12:19:59+09:00 | sm_120a | [qwen3-tts-1.7b-base-Q4_K_M--sm_120a.json](qualified-records/qwen3-tts-1.7b-base-Q4_K_M--sm_120a.json) | — | — | — | — |
+| `qwen3-tts-1.7b-base-Q8_0` | qualified | 2026-12-25T12:20:05+09:00 | sm_120a | [qwen3-tts-1.7b-base-Q8_0--sm_120a.json](qualified-records/qwen3-tts-1.7b-base-Q8_0--sm_120a.json) | — | — | — | — |
 
 `pending` は record 未採用、`qualified` は pass record 採用、`failed` は fail record 採用を示します。
 fail record を `qualified` または `supported` と表示しません。
