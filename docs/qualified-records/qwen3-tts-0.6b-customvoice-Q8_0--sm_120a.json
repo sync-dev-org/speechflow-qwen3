@@ -12,9 +12,9 @@
     "core_wheel": "speechflow-0.22.0-py3-none-any.whl",
     "core_wheel_sha256": "ecbff3e645ce6e74c0684fe49b742ee3bd8e8a56ba9017cabc51285f6e2e5004",
     "module_import_path": "lib/python3.12/site-packages/speechflow/qwen3/__init__.py",
-    "module_wheel": "speechflow_qwen3-0.12.0-py3-none-manylinux_2_28_x86_64.whl",
-    "module_wheel_sha256": "2437e9be6ab6caae1b9ef3dd039d14b3a283580bda69ec884c999a99c936f576",
-    "release_tag": "v0.12.0",
+    "module_wheel": "speechflow_qwen3-0.13.0-py3-none-manylinux_2_28_x86_64.whl",
+    "module_wheel_sha256": "05c018de160ae2e498a2023c623f4d3899d64296c7df77757a123e899e5d8b55",
+    "release_tag": "v0.13.0",
     "repository": "sync-dev-org/speechflow-qwen3"
   },
   "environment": {
@@ -59,11 +59,11 @@
         "status": "pass"
       },
       "host_boundary": {
-        "detail": "qualified host/build boundary matched Linux x86_64, NVIDIA RTX PRO 4000 Blackwell, architecture sm_120a, driver/CUDA/glibc minima, and wheel qwentts revision",
+        "detail": "Linux x86_64 host matched architecture sm_120a and the driver/CUDA/glibc minima",
         "status": "pass"
       },
       "isolated_import": {
-        "detail": "module import=lib/python3.12/site-packages/speechflow/qwen3/__init__.py; distribution=speechflow-qwen3 0.12.0; wheel=speechflow_qwen3-0.12.0-py3-none-manylinux_2_28_x86_64.whl; prefix=active runtime",
+        "detail": "module import=lib/python3.12/site-packages/speechflow/qwen3/__init__.py; distribution=speechflow-qwen3 0.13.0; wheel=speechflow_qwen3-0.13.0-py3-none-manylinux_2_28_x86_64.whl; prefix=active runtime",
         "status": "pass"
       },
       "manifest_load": {
@@ -97,34 +97,34 @@
     },
     "measurements": {
       "base_conditioning_seconds": null,
-      "cold_load_seconds": 2.186702624996542,
+      "cold_load_seconds": 2.1289793379983166,
       "gpu_memory": {
-        "baseline_mib": 1327.96484375,
+        "baseline_mib": 1223.78515625,
         "errors": [],
         "expected_sample_count": 7,
         "peak_delta_mib": 2839.09765625,
-        "peak_total_mib": 4167.0625,
+        "peak_total_mib": 4062.8828125,
         "poll_interval_seconds": 0.0,
         "sample_count": 7
       },
-      "peak_rss_bytes": 2112069632,
+      "peak_rss_bytes": 2107576320,
       "streaming": {
         "audio_seconds": 4.24,
         "samples": 101760,
-        "ttfa_seconds": 0.05010516199399717,
-        "wall_rtf": 0.12919920448113326,
-        "wall_seconds": 0.547804627000005
+        "ttfa_seconds": 0.051483463001204655,
+        "wall_rtf": 0.1346973025922022,
+        "wall_seconds": 0.5711165629909374
       },
       "warm_get": {
         "audio_seconds": 4.24,
         "samples": 101760,
         "trial_wall_seconds": [
-          0.48858798200672027,
-          0.4730908009951236,
-          0.45563342099194415
+          0.534256197992363,
+          0.5036294659948908,
+          0.4740630630112719
         ],
-        "wall_rtf": 0.11142391540831666,
-        "wall_seconds": 0.47243740133126266
+        "wall_rtf": 0.11886389363195957,
+        "wall_seconds": 0.5039829089995086
       }
     },
     "run_input": {
@@ -143,7 +143,7 @@
       "warm_up": "model load completed before measured synthesis"
     }
   },
-  "executed_at": "2026-12-25T02:59:40+09:00",
+  "executed_at": "2026-12-25T11:44:03+09:00",
   "failure": null,
   "model": {
     "codec": "qwen-tokenizer-12hz-Q8_0.gguf",
