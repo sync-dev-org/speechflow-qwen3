@@ -5,16 +5,16 @@
       "cmake_cuda_architectures": "86-real;89-real;120a-real",
       "cpu_baseline": "x86-64-v3",
       "cuda_toolkit_version": "13.2.86",
-      "ggml_revision": "c044c6f03892f9d5e98213b05f8afea1f8b0d3c9",
-      "qwentts_revision": "a8a7716b530e49fed537c57711247c12fbbb903c",
+      "ggml_revision": "9b044a1dabb929ba14444fab3fdff5ddebe067ee",
+      "qwentts_revision": "f7e9ad57e01b2fb6a3f55785d683e09a19cc0153",
       "schema_version": 1
     },
     "core_wheel": "speechflow-0.22.0-py3-none-any.whl",
     "core_wheel_sha256": "ecbff3e645ce6e74c0684fe49b742ee3bd8e8a56ba9017cabc51285f6e2e5004",
     "module_import_path": "lib/python3.12/site-packages/speechflow/qwen3/__init__.py",
-    "module_wheel": "speechflow_qwen3-0.13.1-py3-none-manylinux_2_28_x86_64.whl",
-    "module_wheel_sha256": "99c17d72286978d0a5b2588230ee1a4473558ae3e158ba4f224bda5e3241601c",
-    "release_tag": "v0.13.1",
+    "module_wheel": "speechflow_qwen3-0.14.0-py3-none-manylinux_2_28_x86_64.whl",
+    "module_wheel_sha256": "abfdea3ad4801061800d00f6290e3dcd0edf1e1ceb7a5569fb296898b3b8a0df",
+    "release_tag": "v0.14.0",
     "repository": "sync-dev-org/speechflow-qwen3"
   },
   "environment": {
@@ -30,7 +30,7 @@
     "os": "Linux x86_64; Ubuntu 26.04 / WSL2",
     "physical_gpu_index": 0,
     "python_version": "3.12.14",
-    "qwentts_revision": "a8a7716b530e49fed537c57711247c12fbbb903c"
+    "qwentts_revision": "f7e9ad57e01b2fb6a3f55785d683e09a19cc0153"
   },
   "evidence": {
     "checks": {
@@ -63,7 +63,7 @@
         "status": "pass"
       },
       "isolated_import": {
-        "detail": "module import=lib/python3.12/site-packages/speechflow/qwen3/__init__.py; distribution=speechflow-qwen3 0.13.1; wheel=speechflow_qwen3-0.13.1-py3-none-manylinux_2_28_x86_64.whl; prefix=active runtime",
+        "detail": "module import=lib/python3.12/site-packages/speechflow/qwen3/__init__.py; distribution=speechflow-qwen3 0.14.0; wheel=speechflow_qwen3-0.14.0-py3-none-manylinux_2_28_x86_64.whl; prefix=active runtime",
         "status": "pass"
       },
       "manifest_load": {
@@ -75,7 +75,7 @@
         "status": "pass"
       },
       "stream_complete": {
-        "detail": "stream terminated normally after 8 chunks",
+        "detail": "stream terminated normally after 9 chunks",
         "status": "pass"
       },
       "stream_first_chunk": {
@@ -83,7 +83,7 @@
         "status": "pass"
       },
       "voice_contract": {
-        "detail": "one-shot reference accepted with/without reference_text: samples=101760",
+        "detail": "one-shot reference accepted with/without reference_text: samples=115200",
         "status": "pass"
       },
       "warmup": {
@@ -97,38 +97,38 @@
     },
     "measurements": {
       "base_conditioning_seconds": [
-        0.1536543269903632,
-        0.15377409000939224,
-        0.14778859399666544
+        0.17215533999842592,
+        0.1717077040229924,
+        0.17114082199987024
       ],
-      "cold_load_seconds": 2.5398399670084473,
+      "cold_load_seconds": 4.867382953001652,
       "gpu_memory": {
         "baseline_mib": 1223.78515625,
         "errors": [],
         "expected_sample_count": 8,
-        "peak_delta_mib": 4447.09765625,
-        "peak_total_mib": 5670.8828125,
+        "peak_delta_mib": 3649.09765625,
+        "peak_total_mib": 4872.8828125,
         "poll_interval_seconds": 0.0,
         "sample_count": 8
       },
-      "peak_rss_bytes": 3378225152,
+      "peak_rss_bytes": 3485224960,
       "streaming": {
-        "audio_seconds": 3.76,
-        "samples": 90240,
-        "ttfa_seconds": 0.055683469006908126,
-        "wall_rtf": 0.15642373271359558,
-        "wall_seconds": 0.5881532350031193
+        "audio_seconds": 3.52,
+        "samples": 84480,
+        "ttfa_seconds": 0.04654200200457126,
+        "wall_rtf": 0.1410907670436824,
+        "wall_seconds": 0.496639499993762
       },
       "warm_get": {
         "audio_seconds": 5.12,
         "samples": 122880,
         "trial_wall_seconds": [
-          0.9829210349998903,
-          0.881590409000637,
-          0.8356629320041975
+          0.8866411269991659,
+          0.7899233039934188,
+          0.7997174039774109
         ],
-        "wall_rtf": 0.17579260260447427,
-        "wall_seconds": 0.9000581253349083
+        "wall_rtf": 0.16121626529752575,
+        "wall_seconds": 0.8254272783233318
       }
     },
     "run_input": {
@@ -150,7 +150,7 @@
       "warm_up": "model load completed before measured synthesis"
     }
   },
-  "executed_at": "2026-12-25T12:20:05+09:00",
+  "executed_at": "2026-12-25T15:02:48+09:00",
   "failure": null,
   "model": {
     "codec": "qwen-tokenizer-12hz-Q8_0.gguf",
