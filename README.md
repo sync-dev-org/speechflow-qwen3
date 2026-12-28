@@ -72,7 +72,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-Base checkpoint の voice clone は、24 kHz / mono / finite float32 / `[-1, 1]` の `AudioData` を call ごとの `reference_audio` に渡します。参照条件は engine に登録・保持されず、毎 call で抽出されます。
+Base checkpoint の voice clone は、24 kHz / mono / finite float32 / `[-1, 1]` の `AudioData` を call ごとの `reference_audio` に渡します。参照音声は、`reference_text` を省略するか `None` または空文字列を渡す場合は 1,280 サンプル (約 53.33 ミリ秒) 以上、参照文を渡す場合は 1,920 サンプル (80 ミリ秒) 以上必要です。参照条件は engine に登録・保持されず、毎 call で抽出されます。
 
 ```python
 import asyncio
