@@ -1,22 +1,85 @@
 # speechflow-qwen3
 
 speechflow-qwen3 は Python から Qwen3-TTS で音声を合成する SpeechFlow のエンジンです。
-登録済みの声を使う CustomVoice と、参照音声から声を作る Clone を選べます。
-音声の合成には tensoracle と TensorRT を使います。
+NVIDIA GPU と CPU では登録済みの声を使う CustomVoice と、参照音声から声を作る Clone を選べます。
+音声の合成には tensoracle を使い、NVIDIA GPU では TensorRT、CPU では OpenVINO で推論します。
 
 ## 対応環境
 
 - Linux x86_64 (glibc 2.28 以上) または Windows x86_64
 - Python 3.12 または 3.13
-- NVIDIA GPU と CUDA 13.2 以上に対応する NVIDIA ドライバー
-- TensorRT 11.2 以上 12 未満。推論用の engine を作るための builder resource も必要です。
+
+合成に使う装置を選びます。指定を省くと NVIDIA GPU を使います。
+
+- OpenVINO が対応する x86_64 の CPU では、0.6B と 1.7B の CustomVoice と Base（Clone）で Q8_0 と Q4_K_M を使えます。
+  一度に合成できるのは 1 件です。
+- NVIDIA GPU を使う場合は、CUDA 13.2 以上に対応する NVIDIA ドライバーと TensorRT 11.2 以上 12 未満が必要です。
+  推論用の engine を作るための builder resource も用意してください。
 
 ## インストール
+
+### CPU で合成する場合
+
+次のコマンドで本体と OpenVINO を入れます。CPU だけで合成する場合は NVIDIA ドライバー、CUDA、TensorRT は不要です。
+
+```bash
+python -m pip install "speechflow-qwen3[openvino]"
+```
+
+次の例では、0.6B CustomVoice の Q8_0 の重みを `/models` に置き、エンジンを作る時に `device="cpu"` を渡します。
+`cpu_threads` には推論に使うスレッド数の上限を正の整数で指定します。省略すると OpenVINO が決めます。
+同時に合成する件数は `max_batch=1` のままにします。
+
+```python
+from speechflow.qwen3 import Qwen3CustomVoiceTTSEngine, qwen3_model
+
+source = qwen3_model("qwen3-tts-0.6b-customvoice-Q8_0").source("/models")
+engine = Qwen3CustomVoiceTTSEngine(source, device="cpu", cpu_threads=4)
+```
+
+Clone には Base の重みを使います。次の例では 0.6B Base の Q8_0 を選び、24 kHz、モノラル、float32 の参照音声を
+`AudioData` で渡し、その声で日本語の一文を合成します。
+
+```python
+from speechflow import AudioData
+from speechflow.qwen3 import Qwen3CloneTTSEngine, qwen3_model
+
+
+async def clone_on_cpu(reference_audio: AudioData) -> AudioData:
+    source = qwen3_model("qwen3-tts-0.6b-base-Q8_0").source("/models")
+    async with Qwen3CloneTTSEngine(source, device="cpu", cpu_threads=4) as engine:
+        return await engine.get("こんにちは。", reference_audio=reference_audio, language="ja")
+```
+
+Windows では `/models` を `C:/models` のような絶対パスに置き換えてください。
+Q4_K_M を使う時は、モデルの識別子の末尾も `Q4_K_M` に替えます。
+
+Linux で Q4_K_M の CustomVoice と Base の両方を使った時、変換した重みと OpenVINO のモデルを
+保存するのに、0.6B では合計約 10 GB、1.7B では合計約 22 GB が必要でした。
+元の GGUF の容量は別に必要です。保存先は[初回の準備とキャッシュ](#初回の準備とキャッシュ)の表を参照してください。
+
+次の表は、Windows、AMD Ryzen Threadripper PRO 3995WX、`cpu_threads=8` で測った目安です。
+Q4_K_M と Q8_0 のうち、大きい方の値を載せています。
+
+| モデル | 初回の準備 | 保存後の準備 | メモリ | 最初の音まで | 合成時間 / 音声の長さ |
+|---|---:|---:|---:|---:|---:|
+| 1.7B CustomVoice | 66 秒 | 32 秒 | 9.7 GiB | 0.4 秒 | 1.9 |
+| 1.7B Base | 70 秒 | 33 秒 | 9.7 GiB | 0.4 秒 | 1.9 |
+| 0.6B CustomVoice | 38 秒 | 14 秒 | 3.5 GiB | 0.3 秒 | 1.2 |
+| 0.6B Base | 40 秒 | 15 秒 | 4.1 GiB | 0.3 秒 | 1.3 |
+
+- 合成時間を音声の長さで割った値が 1 を超えると、音声を再生する時間より合成に長くかかります。
+  途切れずに再生するには、必要な分を合成してから再生を始めてください。
+- 速さは CPU の世代と core の数、同時に動く処理で大きく変わります。0.6B の CustomVoice は、
+  AMD Ryzen Threadripper PRO 7955WX の 8 core では 0.8〜0.9 でした。
+- 時間は 5 秒以下の英語の文を `stream()` で合成した値です。メモリは、このプロセスが使った最大の量です。
+
+### NVIDIA GPU で合成する場合
 
 TensorRT を Python の仮想環境に入れる場合は、次のコマンドで本体と一緒にインストールします。
 
 ```bash
-python -m pip install speechflow-qwen3 "tensoracle[tensorrt]>=3.3.2"
+python -m pip install speechflow-qwen3 "tensoracle[tensorrt]>=3.7.1"
 ```
 
 OS に TensorRT を入れる場合は、Linux で `libnvinfer.so.11`、Windows で `nvinfer_11.dll` を
@@ -27,7 +90,7 @@ OS に TensorRT を入れる場合は、Linux で `libnvinfer.so.11`、Windows �
 python -m pip install speechflow-qwen3
 ```
 
-どちらの手順でも pip が `speechflow>=0.22.0` と `tensoracle>=3.3.2` を入れます。
+どちらの手順でも pip が `speechflow>=0.22.0` と `tensoracle>=3.7.1` を入れます。
 tensoracle はホストの TensorRT を先に探し、読み込めない場合に pip で入れたものを使います。
 
 次のコマンドで、実際に読み込んだ TensorRT の場所と版を確認できます。
@@ -60,17 +123,17 @@ TensorRT が利用者の環境で推論用の engine を作るため、利用で
 [モデル一覧](#モデルと重みの一覧) で使うモデルを選び、同じ行の GGUF を二つ用意してください。
 モデルの重みは wheel に含まれません。
 
-`await engine.prepare()` は GGUF を照合し、重みを変換して GPU で使う TensorRT の engine を作ります。
+`await engine.prepare()` は GGUF を照合し、重みを変換します。NVIDIA GPU では TensorRT の engine を、CPU では OpenVINO のモデルを作ります。
 初回は時間がかかるため、合成を受け付ける前に呼び出してください。次の起動からは、
-保存した重みと engine を再利用できます。保存先には書き込み権限と空き容量が必要です。
+保存した重みと engine またはモデルを再利用できます。保存先には書き込み権限と空き容量が必要です。
 
 | 保存するもの | Linux | Windows |
 |---|---|---|
 | 変換した重み | `~/.cache/speechflow/qwen3/weights` | `%LOCALAPPDATA%\speechflow\qwen3\weights` |
-| TensorRT の engine | `~/.cache/tensoracle/v3` | `%USERPROFILE%\.cache\tensoracle\v3` |
+| TensorRT の engine と OpenVINO のモデル | `~/.cache/tensoracle/v3` | `%USERPROFILE%\.cache\tensoracle\v3` |
 
 `XDG_CACHE_HOME` に絶対パスを設定すると、Linux では両方の `~/.cache` が、Windows では
-engine の `%USERPROFILE%\.cache` がそのパスに替わります。
+TensorRT と OpenVINO の `%USERPROFILE%\.cache` がそのパスに替わります。
 
 - GGUF の内容、変換方式の版、保存する数値の型が変わると、重みを変換し直します。
 - GPU の特性、OS、TensorRT の版、重み、ネットワークの版、入力の範囲が変わると、該当する engine を作り直します。
@@ -111,9 +174,10 @@ GPU の世代、CPU、ストレージ、OS で変わります。
 
 ## 合成の手順
 
-以下の例では Linux の `/models` に Q4_K_M のファイルを置きます。
+以下の例では Linux の `/models` に Q8_0 のファイルを置きます。
 Windows では `/models` を `C:/models` のようにドライブ名を含む絶対パスに置き換えてください。
-Q8_0 を使う時は、モデルの識別子と talker、codec のファイル名のそれぞれで `Q4_K_M` を `Q8_0` に替えます。
+Q4_K_M を使う時は、モデルの識別子と talker、codec のファイル名のそれぞれで `Q8_0` を `Q4_K_M` に替えます。
+Q4_K_M は GGUF のファイルが小さい形式です。読み込んだ後の GPU のメモリは Q8_0 とほぼ同じなので、ファイルの大きさに制約がなければ Q8_0 を使ってください。
 
 `Qwen3ModelSource` には talker GGUF と同じ quantization の codec GGUF の absolute path を渡します。constructor は path の構造だけを検査します。`await engine.prepare()` は wheel 同梱 `weights-manifest-v1.json` の basename、byte size、SHA-256 と weights を照合し、model の読み込みと短い試しの推論を行います。manifest の差し替えや照合 bypass はできません。weights のファイル自体が symbolic link の場合は受理しません。別の場所にある weights を使う時は、hard link かファイルのコピーを置いてください。
 
@@ -122,7 +186,7 @@ Q8_0 を使う時は、モデルの識別子と talker、codec のファイル�
 ```python
 from speechflow.qwen3 import qwen3_model
 
-info = qwen3_model("qwen3-tts-0.6b-customvoice-Q4_K_M")
+info = qwen3_model("qwen3-tts-0.6b-customvoice-Q8_0")
 print(info.mode, info.talker_file, info.codec_file)
 source = info.source("/models")
 ```
@@ -138,8 +202,8 @@ from speechflow.qwen3 import Qwen3CustomVoiceTTSEngine, Qwen3ModelSource
 async def main() -> None:
     engine = Qwen3CustomVoiceTTSEngine(
         Qwen3ModelSource(
-            talker_path="/models/qwen-talker-0.6b-customvoice-Q4_K_M.gguf",
-            codec_path="/models/qwen-tokenizer-12hz-Q4_K_M.gguf",
+            talker_path="/models/qwen-talker-0.6b-customvoice-Q8_0.gguf",
+            codec_path="/models/qwen-tokenizer-12hz-Q8_0.gguf",
         ),
         default_voice="ryan",
     )
@@ -169,8 +233,8 @@ from speechflow.qwen3 import Qwen3CloneTTSEngine, Qwen3ModelSource
 async def synthesize_reference(reference_audio: AudioData) -> None:
     async with Qwen3CloneTTSEngine(
         Qwen3ModelSource(
-            talker_path="/models/qwen-talker-0.6b-base-Q4_K_M.gguf",
-            codec_path="/models/qwen-tokenizer-12hz-Q4_K_M.gguf",
+            talker_path="/models/qwen-talker-0.6b-base-Q8_0.gguf",
+            codec_path="/models/qwen-tokenizer-12hz-Q8_0.gguf",
         )
     ) as clone:
         cloned = await clone.get(

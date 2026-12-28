@@ -1,11 +1,31 @@
-# GPU の動作確認記録
+# 装置ごとの動作確認記録
 
-sm_120a では、OS ごとに通常の依存解決で合成を確認した 8 組の記録を採用します。
-各版のリンクから wheel の SHA-256、OS とその版、driver、TensorRT、tensoracle と合成の結果を確認できます。
-保存した engine は別のプロセスで読み込みます。初回と再利用時の準備時間は秒単位です。
+表の `qualified` は、その版の wheel で合成を確認し、記録を採用した組を示します。
+`pending` の組には、その版で採用した記録がありません。
+装置の列がない版の model 表は、NVIDIA GPU での結果です。
+OS、装置、model の行から JSON を開き、`artifact` の wheel 名と SHA-256、`environment` の
+OS 名と版、tensoracle の版、`evidence` の合成結果を確認できます。
 
-TensorRT を使う版の wheel は、独自の GPU カーネルを収めた cubin を同梱しません。
-`pending` は、その OS と GPU 世代での合成をまだ確認していないことを表します。
+- NVIDIA GPU では、OS ごとに通常の依存解決で sm_120a の 8 組を確認します。
+  `environment` は GPU 名、driver と TensorRT の版を持ちます。GPU の世代の表は実行した世代を示します。
+  TensorRT を使う版の wheel は独自の GPU カーネルを収めた cubin を同梱しません。
+- CPU の記録は `profile=cpu-pair` です。`environment.device` は `cpu`、`hardware` は CPU の名前、
+  `cpu_threads` は推論用 thread の上限、`openvino` は実際に読み込んだ版です。
+  `warm_get.wall_rtf` は合成時間を音声の長さで割った値で、`streaming` に最初の音までの時間があります。
+  `measurements` のメモリ使用量はプロセスの `peak_rss_bytes` です。
+
+CPU では `evidence.measurements.streaming.buffer_s` が、最初の音を受け取ってから
+途切れずに再生するために必要だった待ち時間を秒で示します。各 chunk の到着までの経過時間から、
+その直前までに届いた音声の長さを引きます。その最大値から最初の chunk の到着までの時間
+(`ttfa_seconds`) を引いた値が `buffer_s` です。たとえば最初の 1 秒分の音が届き、
+その 1.5 秒後に次の音が届いた時は、再生開始を少なくとも 0.5 秒待つ必要があります。
+測定値の大小で合否は決まりません。
+
+`evidence.checks` は準備、音声の取得と配信、取消、診断、終了の結果を示します。
+`evidence.measurements` には時間と音の測定値があります。`evidence.engine_cache` の
+`engines` は再利用した TensorRT の engine または OpenVINO の保存済み model の件数、
+`weights` は変換した重みの件数です。別のプロセスで初回の合成を行い、保存物を読み直します。
+初回と再利用時の準備時間は秒単位です。
 
 ## v0.15.0 — TensorRT
 
