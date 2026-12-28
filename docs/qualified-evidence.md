@@ -27,6 +27,56 @@ CPU では `evidence.measurements.streaming.buffer_s` が、最初の音を受�
 `weights` は変換した重みの件数です。別のプロセスで初回の合成を行い、保存物を読み直します。
 初回と再利用時の準備時間は秒単位です。
 
+## v0.16.0 — TensorRT / OpenVINO
+
+通常の依存解決で合成を確認した結果です。
+
+| OS | Architecture | Compute capability | Runtime evidence | Record |
+|---|---|---|---|---|
+| Linux | `sm_86` | 8.6 | pending | — |
+| Linux | `sm_89` | 8.9 | pending | — |
+| Linux | `sm_120a` | 12.0 | qualified | [qwen3-tts-0.6b-base-Q4_K_M--linux.json](qualified-records/v0.16.0/qwen3-tts-0.6b-base-Q4_K_M--linux.json), [qwen3-tts-0.6b-base-Q8_0--linux.json](qualified-records/v0.16.0/qwen3-tts-0.6b-base-Q8_0--linux.json), [qwen3-tts-0.6b-customvoice-Q4_K_M--linux.json](qualified-records/v0.16.0/qwen3-tts-0.6b-customvoice-Q4_K_M--linux.json), [qwen3-tts-0.6b-customvoice-Q8_0--linux.json](qualified-records/v0.16.0/qwen3-tts-0.6b-customvoice-Q8_0--linux.json), [qwen3-tts-1.7b-base-Q4_K_M--linux.json](qualified-records/v0.16.0/qwen3-tts-1.7b-base-Q4_K_M--linux.json), [qwen3-tts-1.7b-base-Q8_0--linux.json](qualified-records/v0.16.0/qwen3-tts-1.7b-base-Q8_0--linux.json), [qwen3-tts-1.7b-customvoice-Q4_K_M--linux.json](qualified-records/v0.16.0/qwen3-tts-1.7b-customvoice-Q4_K_M--linux.json), [qwen3-tts-1.7b-customvoice-Q8_0--linux.json](qualified-records/v0.16.0/qwen3-tts-1.7b-customvoice-Q8_0--linux.json) |
+| Windows | `sm_86` | 8.6 | pending | — |
+| Windows | `sm_89` | 8.9 | pending | — |
+| Windows | `sm_120a` | 12.0 | qualified | [qwen3-tts-0.6b-base-Q4_K_M--windows.json](qualified-records/v0.16.0/qwen3-tts-0.6b-base-Q4_K_M--windows.json), [qwen3-tts-0.6b-base-Q8_0--windows.json](qualified-records/v0.16.0/qwen3-tts-0.6b-base-Q8_0--windows.json), [qwen3-tts-0.6b-customvoice-Q4_K_M--windows.json](qualified-records/v0.16.0/qwen3-tts-0.6b-customvoice-Q4_K_M--windows.json), [qwen3-tts-0.6b-customvoice-Q8_0--windows.json](qualified-records/v0.16.0/qwen3-tts-0.6b-customvoice-Q8_0--windows.json), [qwen3-tts-1.7b-base-Q4_K_M--windows.json](qualified-records/v0.16.0/qwen3-tts-1.7b-base-Q4_K_M--windows.json), [qwen3-tts-1.7b-base-Q8_0--windows.json](qualified-records/v0.16.0/qwen3-tts-1.7b-base-Q8_0--windows.json), [qwen3-tts-1.7b-customvoice-Q4_K_M--windows.json](qualified-records/v0.16.0/qwen3-tts-1.7b-customvoice-Q4_K_M--windows.json), [qwen3-tts-1.7b-customvoice-Q8_0--windows.json](qualified-records/v0.16.0/qwen3-tts-1.7b-customvoice-Q8_0--windows.json) |
+
+| OS | Device | Model identifier | Mode | Talker GGUF | Codec GGUF | Qualified state | Evidence |
+|---|---|---|---|---|---|---|---|
+| Linux | cuda | `qwen3-tts-0.6b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-0.6b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-0.6b-customvoice-Q4_K_M--linux.json](qualified-records/v0.16.0/qwen3-tts-0.6b-customvoice-Q4_K_M--linux.json) |
+| Linux | cuda | `qwen3-tts-0.6b-customvoice-Q8_0` | CustomVoice | `qwen-talker-0.6b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-0.6b-customvoice-Q8_0--linux.json](qualified-records/v0.16.0/qwen3-tts-0.6b-customvoice-Q8_0--linux.json) |
+| Linux | cuda | `qwen3-tts-0.6b-base-Q4_K_M` | Base | `qwen-talker-0.6b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-0.6b-base-Q4_K_M--linux.json](qualified-records/v0.16.0/qwen3-tts-0.6b-base-Q4_K_M--linux.json) |
+| Linux | cuda | `qwen3-tts-0.6b-base-Q8_0` | Base | `qwen-talker-0.6b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-0.6b-base-Q8_0--linux.json](qualified-records/v0.16.0/qwen3-tts-0.6b-base-Q8_0--linux.json) |
+| Linux | cuda | `qwen3-tts-1.7b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-1.7b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-1.7b-customvoice-Q4_K_M--linux.json](qualified-records/v0.16.0/qwen3-tts-1.7b-customvoice-Q4_K_M--linux.json) |
+| Linux | cuda | `qwen3-tts-1.7b-customvoice-Q8_0` | CustomVoice | `qwen-talker-1.7b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-1.7b-customvoice-Q8_0--linux.json](qualified-records/v0.16.0/qwen3-tts-1.7b-customvoice-Q8_0--linux.json) |
+| Linux | cuda | `qwen3-tts-1.7b-base-Q4_K_M` | Base | `qwen-talker-1.7b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-1.7b-base-Q4_K_M--linux.json](qualified-records/v0.16.0/qwen3-tts-1.7b-base-Q4_K_M--linux.json) |
+| Linux | cuda | `qwen3-tts-1.7b-base-Q8_0` | Base | `qwen-talker-1.7b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-1.7b-base-Q8_0--linux.json](qualified-records/v0.16.0/qwen3-tts-1.7b-base-Q8_0--linux.json) |
+| Linux | cpu | `qwen3-tts-0.6b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-0.6b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-0.6b-customvoice-Q4_K_M--cpu--linux.json](qualified-records/v0.16.0/qwen3-tts-0.6b-customvoice-Q4_K_M--cpu--linux.json) |
+| Linux | cpu | `qwen3-tts-0.6b-customvoice-Q8_0` | CustomVoice | `qwen-talker-0.6b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-0.6b-customvoice-Q8_0--cpu--linux.json](qualified-records/v0.16.0/qwen3-tts-0.6b-customvoice-Q8_0--cpu--linux.json) |
+| Linux | cpu | `qwen3-tts-0.6b-base-Q4_K_M` | Base | `qwen-talker-0.6b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-0.6b-base-Q4_K_M--cpu--linux.json](qualified-records/v0.16.0/qwen3-tts-0.6b-base-Q4_K_M--cpu--linux.json) |
+| Linux | cpu | `qwen3-tts-0.6b-base-Q8_0` | Base | `qwen-talker-0.6b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-0.6b-base-Q8_0--cpu--linux.json](qualified-records/v0.16.0/qwen3-tts-0.6b-base-Q8_0--cpu--linux.json) |
+| Linux | cpu | `qwen3-tts-1.7b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-1.7b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-1.7b-customvoice-Q4_K_M--cpu--linux.json](qualified-records/v0.16.0/qwen3-tts-1.7b-customvoice-Q4_K_M--cpu--linux.json) |
+| Linux | cpu | `qwen3-tts-1.7b-customvoice-Q8_0` | CustomVoice | `qwen-talker-1.7b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-1.7b-customvoice-Q8_0--cpu--linux.json](qualified-records/v0.16.0/qwen3-tts-1.7b-customvoice-Q8_0--cpu--linux.json) |
+| Linux | cpu | `qwen3-tts-1.7b-base-Q4_K_M` | Base | `qwen-talker-1.7b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-1.7b-base-Q4_K_M--cpu--linux.json](qualified-records/v0.16.0/qwen3-tts-1.7b-base-Q4_K_M--cpu--linux.json) |
+| Linux | cpu | `qwen3-tts-1.7b-base-Q8_0` | Base | `qwen-talker-1.7b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-1.7b-base-Q8_0--cpu--linux.json](qualified-records/v0.16.0/qwen3-tts-1.7b-base-Q8_0--cpu--linux.json) |
+| Windows | cuda | `qwen3-tts-0.6b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-0.6b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-0.6b-customvoice-Q4_K_M--windows.json](qualified-records/v0.16.0/qwen3-tts-0.6b-customvoice-Q4_K_M--windows.json) |
+| Windows | cuda | `qwen3-tts-0.6b-customvoice-Q8_0` | CustomVoice | `qwen-talker-0.6b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-0.6b-customvoice-Q8_0--windows.json](qualified-records/v0.16.0/qwen3-tts-0.6b-customvoice-Q8_0--windows.json) |
+| Windows | cuda | `qwen3-tts-0.6b-base-Q4_K_M` | Base | `qwen-talker-0.6b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-0.6b-base-Q4_K_M--windows.json](qualified-records/v0.16.0/qwen3-tts-0.6b-base-Q4_K_M--windows.json) |
+| Windows | cuda | `qwen3-tts-0.6b-base-Q8_0` | Base | `qwen-talker-0.6b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-0.6b-base-Q8_0--windows.json](qualified-records/v0.16.0/qwen3-tts-0.6b-base-Q8_0--windows.json) |
+| Windows | cuda | `qwen3-tts-1.7b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-1.7b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-1.7b-customvoice-Q4_K_M--windows.json](qualified-records/v0.16.0/qwen3-tts-1.7b-customvoice-Q4_K_M--windows.json) |
+| Windows | cuda | `qwen3-tts-1.7b-customvoice-Q8_0` | CustomVoice | `qwen-talker-1.7b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-1.7b-customvoice-Q8_0--windows.json](qualified-records/v0.16.0/qwen3-tts-1.7b-customvoice-Q8_0--windows.json) |
+| Windows | cuda | `qwen3-tts-1.7b-base-Q4_K_M` | Base | `qwen-talker-1.7b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-1.7b-base-Q4_K_M--windows.json](qualified-records/v0.16.0/qwen3-tts-1.7b-base-Q4_K_M--windows.json) |
+| Windows | cuda | `qwen3-tts-1.7b-base-Q8_0` | Base | `qwen-talker-1.7b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-1.7b-base-Q8_0--windows.json](qualified-records/v0.16.0/qwen3-tts-1.7b-base-Q8_0--windows.json) |
+| Windows | cpu | `qwen3-tts-0.6b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-0.6b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-0.6b-customvoice-Q4_K_M--cpu--windows.json](qualified-records/v0.16.0/qwen3-tts-0.6b-customvoice-Q4_K_M--cpu--windows.json) |
+| Windows | cpu | `qwen3-tts-0.6b-customvoice-Q8_0` | CustomVoice | `qwen-talker-0.6b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-0.6b-customvoice-Q8_0--cpu--windows.json](qualified-records/v0.16.0/qwen3-tts-0.6b-customvoice-Q8_0--cpu--windows.json) |
+| Windows | cpu | `qwen3-tts-0.6b-base-Q4_K_M` | Base | `qwen-talker-0.6b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-0.6b-base-Q4_K_M--cpu--windows.json](qualified-records/v0.16.0/qwen3-tts-0.6b-base-Q4_K_M--cpu--windows.json) |
+| Windows | cpu | `qwen3-tts-0.6b-base-Q8_0` | Base | `qwen-talker-0.6b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-0.6b-base-Q8_0--cpu--windows.json](qualified-records/v0.16.0/qwen3-tts-0.6b-base-Q8_0--cpu--windows.json) |
+| Windows | cpu | `qwen3-tts-1.7b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-1.7b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-1.7b-customvoice-Q4_K_M--cpu--windows.json](qualified-records/v0.16.0/qwen3-tts-1.7b-customvoice-Q4_K_M--cpu--windows.json) |
+| Windows | cpu | `qwen3-tts-1.7b-customvoice-Q8_0` | CustomVoice | `qwen-talker-1.7b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-1.7b-customvoice-Q8_0--cpu--windows.json](qualified-records/v0.16.0/qwen3-tts-1.7b-customvoice-Q8_0--cpu--windows.json) |
+| Windows | cpu | `qwen3-tts-1.7b-base-Q4_K_M` | Base | `qwen-talker-1.7b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-1.7b-base-Q4_K_M--cpu--windows.json](qualified-records/v0.16.0/qwen3-tts-1.7b-base-Q4_K_M--cpu--windows.json) |
+| Windows | cpu | `qwen3-tts-1.7b-base-Q8_0` | Base | `qwen-talker-1.7b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-1.7b-base-Q8_0--cpu--windows.json](qualified-records/v0.16.0/qwen3-tts-1.7b-base-Q8_0--cpu--windows.json) |
+
+## 過去の版
+
 ## v0.15.0 — TensorRT
 
 通常の依存解決で合成を確認した結果です。
@@ -58,8 +108,6 @@ CPU では `evidence.measurements.streaming.buffer_s` が、最初の音を受�
 | Windows | `qwen3-tts-1.7b-customvoice-Q8_0` | CustomVoice | `qwen-talker-1.7b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-1.7b-customvoice-Q8_0--windows.json](qualified-records/v0.15.0/qwen3-tts-1.7b-customvoice-Q8_0--windows.json) |
 | Windows | `qwen3-tts-1.7b-base-Q4_K_M` | Base | `qwen-talker-1.7b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-1.7b-base-Q4_K_M--windows.json](qualified-records/v0.15.0/qwen3-tts-1.7b-base-Q4_K_M--windows.json) |
 | Windows | `qwen3-tts-1.7b-base-Q8_0` | Base | `qwen-talker-1.7b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-1.7b-base-Q8_0--windows.json](qualified-records/v0.15.0/qwen3-tts-1.7b-base-Q8_0--windows.json) |
-
-## 過去の版
 
 ## 切り替え前の Linux 版
 
