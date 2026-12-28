@@ -1,7 +1,46 @@
-# Qualified GPU evidence
+# GPU の動作確認記録
 
-この文書は `docs/qualified-records/*.json` の schema-v3 record と一致する公開状態です。
-native target の同梱と実機 runtime evidence を区別し、性能値に合否閾値を設けません。
+sm_120a では、OS ごとに通常の依存解決で合成を確認した 8 組の記録を採用します。
+各版のリンクから wheel の SHA-256、OS とその版、driver、TensorRT、tensoracle と合成の結果を確認できます。
+保存した engine は別のプロセスで読み込みます。初回と再利用時の準備時間は秒単位です。
+
+TensorRT を使う版の wheel は、独自の GPU カーネルを収めた cubin を同梱しません。
+`pending` は、その OS と GPU 世代での合成をまだ確認していないことを表します。
+
+## TensorRT への移行後
+
+| OS | Architecture | Compute capability | Runtime evidence | Record |
+|---|---|---|---|---|
+| Linux | `sm_86` | 8.6 | pending | — |
+| Linux | `sm_89` | 8.9 | pending | — |
+| Linux | `sm_120a` | 12.0 | pending | — |
+| Windows | `sm_86` | 8.6 | pending | — |
+| Windows | `sm_89` | 8.9 | pending | — |
+| Windows | `sm_120a` | 12.0 | pending | — |
+
+| OS | Model identifier | Mode | Talker GGUF | Codec GGUF | Qualified state | Evidence |
+|---|---|---|---|---|---|---|
+| Linux | `qwen3-tts-0.6b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-0.6b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Linux | `qwen3-tts-0.6b-customvoice-Q8_0` | CustomVoice | `qwen-talker-0.6b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Linux | `qwen3-tts-0.6b-base-Q4_K_M` | Base | `qwen-talker-0.6b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Linux | `qwen3-tts-0.6b-base-Q8_0` | Base | `qwen-talker-0.6b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Linux | `qwen3-tts-1.7b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-1.7b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Linux | `qwen3-tts-1.7b-customvoice-Q8_0` | CustomVoice | `qwen-talker-1.7b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Linux | `qwen3-tts-1.7b-base-Q4_K_M` | Base | `qwen-talker-1.7b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Linux | `qwen3-tts-1.7b-base-Q8_0` | Base | `qwen-talker-1.7b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Windows | `qwen3-tts-0.6b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-0.6b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Windows | `qwen3-tts-0.6b-customvoice-Q8_0` | CustomVoice | `qwen-talker-0.6b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Windows | `qwen3-tts-0.6b-base-Q4_K_M` | Base | `qwen-talker-0.6b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Windows | `qwen3-tts-0.6b-base-Q8_0` | Base | `qwen-talker-0.6b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Windows | `qwen3-tts-1.7b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-1.7b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Windows | `qwen3-tts-1.7b-customvoice-Q8_0` | CustomVoice | `qwen-talker-1.7b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Windows | `qwen3-tts-1.7b-base-Q4_K_M` | Base | `qwen-talker-1.7b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Windows | `qwen3-tts-1.7b-base-Q8_0` | Base | `qwen-talker-1.7b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+
+## 切り替え前の Linux 版
+
+以下の表は、以前の推論実装を使った Linux の記録です。
+`docs/qualified-records/*.json` の schema-v3 に当時の build と測定の条件を残しています。
 
 VRAM の測り方は record の `gpu_memory.poll_interval_seconds` で区別します。
 `0` の record は、NVML で model の用意前を基準に、用意後と各合成の計測終了後だけ使用量を取得します。

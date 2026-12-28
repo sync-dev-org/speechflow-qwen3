@@ -1,36 +1,121 @@
 # speechflow-qwen3
 
-Qwen3-TTS の qwentts.cpp runtime を Python process 内で実行する SpeechFlow engine module です。配布対象は Linux x86_64、glibc 2.28 以上、CUDA 13.2 以上に対応する NVIDIA GPU です。
-
-## インストール
-
-Python 3.12 / 3.13 で、[PyPI](https://pypi.org/project/speechflow-qwen3/) の wheel をインストールします。
-
-```bash
-pip install speechflow-qwen3
-```
+speechflow-qwen3 は Python から Qwen3-TTS で音声を合成する SpeechFlow のエンジンです。
+登録済みの声を使う CustomVoice と、参照音声から声を作る Clone を選べます。
+音声の合成には tensoracle と TensorRT を使います。
 
 ## 対応環境
 
-CPU ISA の下限は x86-64-v3 (AVX2 / FMA / F16C) です。producer 固有の CPU 命令へ最適化せず、AVX-512 は有効にしません。
+- Linux x86_64 (glibc 2.28 以上) または Windows x86_64
+- Python 3.12 または 3.13
+- NVIDIA GPU と CUDA 13.2 以上に対応する NVIDIA ドライバー
+- TensorRT 11.2 以上 12 未満。推論用の engine を作るための builder resource も必要です。
 
-NVIDIA driver は host が提供し、CUDA 13.2 以上に対応する必要があります。CUDA 13.2 の runtime は wheel の `libqwen.so` に静的に link します。cuBLAS の共有 library (`libcublas.so.13`、`libcublasLt.so.13`) は Python dependency `nvidia-cublas>=13.3,<14` が提供します。runtime host に system CUDA toolkit、compiler、CMake、Ninja、外部 build directory は必要ありません。
+## インストール
 
-wheel は、compute capability 8.6、compute capability 8.9、compute capability 12.0 の real cubin を同じ wheel に含めます。
+TensorRT を Python の仮想環境に入れる場合は、次のコマンドで本体と一緒にインストールします。
 
-| Architecture | Compute capability | Representative GPU | Native target | Runtime evidence | Record |
-|---|---:|---|---|---|---|
-| `sm_86` | 8.6 | NVIDIA RTX A6000 | included | pending | — |
-| `sm_89` | 8.9 | NVIDIA RTX 6000 Ada | included | pending | — |
-| `sm_120a` | 12.0 | NVIDIA RTX PRO 4000 Blackwell | included | qualified | [qwen3-tts-0.6b-base-Q4_K_M--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-0.6b-base-Q4_K_M--sm_120a.json), [qwen3-tts-0.6b-base-Q8_0--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-0.6b-base-Q8_0--sm_120a.json), [qwen3-tts-0.6b-customvoice-Q4_K_M--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-0.6b-customvoice-Q4_K_M--sm_120a.json), [qwen3-tts-0.6b-customvoice-Q8_0--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-0.6b-customvoice-Q8_0--sm_120a.json), [qwen3-tts-1.7b-base-Q4_K_M--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-1.7b-base-Q4_K_M--sm_120a.json), [qwen3-tts-1.7b-base-Q8_0--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-1.7b-base-Q8_0--sm_120a.json), [qwen3-tts-1.7b-customvoice-Q4_K_M--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-1.7b-customvoice-Q4_K_M--sm_120a.json), [qwen3-tts-1.7b-customvoice-Q8_0--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-1.7b-customvoice-Q8_0--sm_120a.json) |
+```bash
+python -m pip install speechflow-qwen3 "tensoracle[tensorrt]>=3.3.2"
+```
 
-wheel は PTX を同梱しません。したがって未列挙の GPU 世代は JIT target を含めて対象外です。`included` は native target が archive contract に合格したことだけを表し、実機での成功は [qualified evidence](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-evidence.md) に pass record が採用されるまで `pending` です。
+OS に TensorRT を入れる場合は、Linux で `libnvinfer.so.11`、Windows で `nvinfer_11.dll` を
+読み込めるようにしてから、次のコマンドを実行します。Windows では、パッケージの import 前に DLL のあるディレクトリを
+`os.add_dll_directory()` で登録し、合成が終わるまで戻り値を保持します。
 
-表の `qualified` は、link した記録に記載された version と wheel で動作を確かめたことを表します。記録の wheel の tag と SHA-256 は、その測定時の値を保持しています。
+```bash
+python -m pip install speechflow-qwen3
+```
 
-## Engine の使い方
+どちらの手順でも pip が `speechflow>=0.22.0` と `tensoracle>=3.3.2` を入れます。
+tensoracle はホストの TensorRT を先に探し、読み込めない場合に pip で入れたものを使います。
 
-weights は wheel に含まれません。`Qwen3ModelSource` には talker GGUF と同じ quantization の codec GGUF の absolute path を渡します。constructor は path の構造だけを検査します。`await engine.prepare()` は wheel 同梱 `weights-manifest-v1.json` の basename、byte size、SHA-256 と weights を照合し、model の読み込みと短い試しの推論を行います。manifest の差し替えや照合 bypass はできません。weights のファイル自体が symbolic link の場合は受理しません。別の場所にある weights を使う時は、hard link かファイルのコピーを置いてください。
+次のコマンドで、実際に読み込んだ TensorRT の場所と版を確認できます。
+
+```bash
+python -c "import tensoracle.tensorrt as trt; rt = trt.tensorrt_runtime(); print(rt.path, rt.version)"
+```
+
+## GPU の動作確認
+
+[動作確認記録](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-evidence.md) には、
+OS と版ごとに GPU、ドライバー、TensorRT、使用した wheel と合成結果を掲載します。
+`qualified` はその OS と GPU で下表のモデル 8 組すべてが合格したことを表します。
+`pending` は記録待ち、`failed` は検査で失敗したことを表します。
+
+この wheel は独自の GPU カーネルを収めた cubin を同梱しません。
+TensorRT が利用者の環境で推論用の engine を作るため、利用できる GPU の世代は、その環境の TensorRT とドライバーが対応する範囲で決まります。
+
+| OS | Architecture | Compute capability | Runtime evidence | Record |
+|---|---|---|---|---|
+| Linux | `sm_86` | 8.6 | pending | — |
+| Linux | `sm_89` | 8.9 | pending | — |
+| Linux | `sm_120a` | 12.0 | pending | — |
+| Windows | `sm_86` | 8.6 | pending | — |
+| Windows | `sm_89` | 8.9 | pending | — |
+| Windows | `sm_120a` | 12.0 | pending | — |
+
+## 初回の準備とキャッシュ
+
+[モデル一覧](#モデルと重みの一覧) で使うモデルを選び、同じ行の GGUF を二つ用意してください。
+モデルの重みは wheel に含まれません。
+
+`await engine.prepare()` は GGUF を照合し、重みを変換して GPU で使う TensorRT の engine を作ります。
+初回は時間がかかるため、合成を受け付ける前に呼び出してください。次の起動からは、
+保存した重みと engine を再利用できます。保存先には書き込み権限と空き容量が必要です。
+
+| 保存するもの | Linux | Windows |
+|---|---|---|
+| 変換した重み | `~/.cache/speechflow/qwen3/weights` | `%LOCALAPPDATA%\speechflow\qwen3\weights` |
+| TensorRT の engine | `~/.cache/tensoracle/v3` | `%USERPROFILE%\.cache\tensoracle\v3` |
+
+`XDG_CACHE_HOME` に絶対パスを設定すると、Linux では両方の `~/.cache` が、Windows では
+engine の `%USERPROFILE%\.cache` がそのパスに替わります。
+
+- GGUF の内容、変換方式の版、保存する数値の型が変わると、重みを変換し直します。
+- GPU の特性、OS、TensorRT の版、重み、ネットワークの版、入力の範囲が変わると、該当する engine を作り直します。
+  `max_batch` を変えた場合も、同時に処理できる件数に合わせて別の engine を作ります。
+- ドライバーを更新した後でも、保存した engine を再利用できる時があります。読み込みに失敗すると作り直します。
+  再利用の条件は [tensoracle のキャッシュの説明](https://sync-dev-org.github.io/tensoracle/docs/#save-and-reuse-an-engine) を参照してください。
+- 導入の時に engine を先に作っておくには、使う時と同じモデル、`max_batch`、GPU、保存先で `await engine.prepare()` を呼び、
+  続けて `await engine.aclose()` を呼びます。合成は要りません。CustomVoice では、合成に使う engine がこれで全部そろいます。
+- engine は、GPU をほかの処理が使っていない時に作ってください。TensorRT は作成中に計算の候補の速さを測って選ぶので、
+  混んだ GPU で作った engine は、保存した後もずっと遅いことがあります。
+- Clone は準備の時に 20 秒までの参照音声に対応します。これを超える音声を初めて渡すと、
+  その長さを扱える engine を作るので、約 20 秒待ちます (RTX A6000 での目安)。
+  作成中は同じインスタンスで進むほかの合成も待ちます。作った engine は保存し、
+  次の起動からは読み込むだけで使います。使う GPU のメモリも、扱う長さに合わせて増えます。
+  さらに長い音声が用意した範囲を超えると、その都度作成が必要です。
+
+`tensoracle cache list` で保存した engine の場所と容量を確認できます。
+
+### 準備の時間と必要な容量の目安
+
+RTX A6000 (48 GB) を一つのプロセスだけで使い、Linux (WSL2)、TensorRT 11.5、CPU 8 スレッド、`max_batch=1` で測った値です。
+GPU の世代、CPU、ストレージ、OS で変わります。
+
+| モデル | 初回の準備 | 保存後の準備 | 保存する容量 | GPU のメモリ | 最初の音まで | 合成時間 / 音声の長さ |
+|---|---:|---:|---:|---:|---:|---:|
+| 1.7B CustomVoice | 110 秒 | 16 秒 | 8.0 GB | 4,400 MiB | 29 ms | 0.21 |
+| 1.7B Base | 105 秒 | 11 秒 | 8.3 GB | 4,990 MiB | 68 ms | 0.19 |
+| 0.6B CustomVoice | 70 秒 | 5 秒 | 4.0 GB | 2,480 MiB | 23 ms | 0.16 |
+| 0.6B Base | 94 秒 | 6 秒 | 4.3 GB | 3,030 MiB | 57 ms | 0.17 |
+
+- Q4_K_M と Q8_0 は、どちらも読み込む時に FP16 へ広げるため、保存する容量と GPU のメモリはほぼ同じです。表には、測った中で大きい方の値を載せています。
+- TensorRT は engine を作るたびに計算の候補を選び直すので、同じモデルでも、作り直すと合成時間が 1〜2 割変わることがあります。
+- 保存する容量は、変換した重みと engine の合計で、GGUF を含みません。モデルごとに別に保存します。
+  準備を始める前に、使うモデルの分の空きを用意してください。
+- GPU のメモリは、CUDA の管理領域を含めてこのプロセスが使う最大の量です。1.7B Base で `max_batch=2` にすると 5,460 MiB でした。
+- 初回の準備では、ホストのメモリも 1.7B で 12 GiB ほど使います。
+- 時間は英語の文を最長 4.8 秒 (60 フレーム) まで `stream()` で合成した 5 回の中央値です。Base の最初の音までには、2 秒の参照音声の処理を含みます。
+
+## 合成の手順
+
+以下の例では Linux の `/models` に Q4_K_M のファイルを置きます。
+Windows では `/models` を `C:/models` のようにドライブ名を含む絶対パスに置き換えてください。
+Q8_0 を使う時は、モデルの識別子と talker、codec のファイル名のそれぞれで `Q4_K_M` を `Q8_0` に替えます。
+
+`Qwen3ModelSource` には talker GGUF と同じ quantization の codec GGUF の absolute path を渡します。constructor は path の構造だけを検査します。`await engine.prepare()` は wheel 同梱 `weights-manifest-v1.json` の basename、byte size、SHA-256 と weights を照合し、model の読み込みと短い試しの推論を行います。manifest の差し替えや照合 bypass はできません。weights のファイル自体が symbolic link の場合は受理しません。別の場所にある weights を使う時は、hard link かファイルのコピーを置いてください。
 
 `qwen3_models()` は対応する model の目録を返します。識別子が分かっている場合は `qwen3_model()` で `Qwen3ModelInfo` を取得できます。`mode`、`talker_file`、`codec_file` で mode とファイル名を確認し、`source(directory)` に配置先の絶対パスを渡すと `Qwen3ModelSource` を作れます。目録の参照と source の作成は、GPU、native library、配置済みの weights がなくても行えます。
 
@@ -109,7 +194,7 @@ CustomVoice と Clone の両方で、`get()` と `stream()` に `do_sample`、`t
 
 設定値は `Qwen3CustomVoiceTTSEngine.validate_options(top_p=0.8, language="ja")` や `Qwen3CloneTTSEngine.validate_options(seed=42)` のように、engine の構築や model の読み込みの前に検査できます。両 class method は渡された合成の設定値を同期で検査し、有効な値には `None` を返し、不正な値には合成時と同じ `ConfigurationError` を送出します。Clone の `reference_audio` は省略できます (`None` を含む)。`model` と `voice` の model に依存する照合は合成時に行います。
 
-両 engine の構築時には `codec_chunk_sec` を keyword argument として渡せます。正の有限数だけを受け付け、構築後に変更できません。この値は `get()` の buffered decode の chunk 幅に効き、streaming には効きません。sampling の引数と `codec_chunk_sec` を省いた場合、binding は `qt_tts_default_params` と `qt_init_default_params` が設定した native 既定値をそのまま渡します。
+両 engine の構築時には `codec_chunk_sec` を keyword argument として渡せます。正の有限数だけを受け付け、構築後に変更できません。この値は `get()` の buffered decode の chunk 幅に効き、streaming には効きません。sampling の引数と `codec_chunk_sec` を省くと、合成エンジンの既定値を使います。
 
 CustomVoice と Clone の `get()` と `stream()` は、`max_new_tokens` を省略した場合 (`None` を含む)、合成の長さに `20 + 係数 × len(text)` frame の上限を設けます (1 frame = 80 ms)。ゆっくり話す指示にも対応できるよう、CustomVoice に `instruct` を渡すと、次の表の右列の係数を使います。
 
@@ -135,10 +220,23 @@ CustomVoice と Clone の `get()` と `stream()` は、文を読み終えた後�
 
 `get()` と `stream()` は、合成した音声の先頭、途中、末尾で無音が 2.5 秒を超えると、最初の 2.5 秒を残して超えた分を詰めます。合成の先頭から 20 ms ごとに音の大きさを測り、実効値が −50 dBFS 未満の区間を無音とみなします。指示した間にもこの規則が適用されます。
 
-`seed` を省略した `get()` (`seed=None` を含む) は、次のどちらかに当たると、新しい乱数の種で最大 2 回まで合成し直します。
+`seed` を省略した `get()` (`seed=None` を含む) は、次のいずれかに当たると、新しい乱数の種で最大 2 回まで合成し直します。
 
 - 2.5 秒を超える無音があったとき
 - `max_new_tokens` を省略し、無音を詰める前の音声が文の長さから決めた上限に達したとき
+- 声のある区間の音量が `min_rms_dbfs` を下回るか、`max_rms_dbfs` を上回ったとき
+
+たとえば、次の呼び出しでは −25 dBFS 以上、−16 dBFS 以下の音声を受け入れます。
+
+```python
+audio = await engine.get("こんにちは。", min_rms_dbfs=-25, max_rms_dbfs=-16)
+```
+
+下限と上限は片方だけでも指定できます。省略した側 (`None` を含む) は判定しません。両方を省くと音量では合成し直しません。`max_new_tokens` を指定しても音量は判定します。
+
+音量は、先頭から 20 ms ごとの完全な区間のうち、無音を除いた全標本の二乗平均から求めます。該当する区間が一つもない場合は、下限を指定したときだけ音量が小さすぎるとみなします。
+
+各値には −50 以上 0 以下の有限な実数を指定します。真偽値、下限が上限を超える指定、整数の `seed` との併用は `ConfigurationError` になります。`stream()` に音量の範囲を指定した場合も、合成前に同じ誤りを返します。
 
 待ち時間は最大で合成 3 回分になります。3 回とも条件に当たると、最後の音声の無音を詰めて返します。`stream()` と `seed` に整数を渡した `get()` は一度だけ合成します。負の `seed` は、呼び出しごとに乱数の種を選ぶ指定です。この場合も `seed` を渡した扱いになり、`get()` は合成し直しません。長い無音の後の言葉が欠けた場合、無音を詰めても欠けた言葉は戻りません。
 
@@ -146,7 +244,7 @@ CustomVoice と Clone の `get()` と `stream()` は、文を読み終えた後�
 
 - 乱れが出る文に略語の点 (「L. paracasei」の「L.」など) がある時は、点を外すか、読む言葉に書き直します
 - `do_sample=False` と低い `temperature` は、無音に入る頻度を上げることがあります。乱れが出る時は、sampling の値を省いて native の既定値を使います
-- 同じ文、同じ設定、同じ `seed` (0 以上) の合成は同じ乱れを繰り返します。合成し直す時は、別の `seed` を渡すか、`seed` を省きます
+- 同じ engine では、同じ文、同じ設定、同じ `seed` (0 以上) の合成は同じ乱れを繰り返します。engine を作り直すと、同じ `seed` でも別の音声になることがあります。合成し直す時は、別の `seed` を渡すか、`seed` を省きます
 
 ゆっくり話すよう `instruct` で指示し、文の途中で上限に達する場合は、`max_new_tokens` に長めの値を渡します。
 
@@ -158,25 +256,33 @@ CustomVoice と Clone の `get()` と `stream()` は、文を読み終えた後�
 
 engine の仕事をする操作は非同期です。同期の code から一連の非同期処理を呼ぶ場合は、core の `speechflow.run_sync()` を使えます。engine の失敗は共通の error 体系に従い、環境や native の部品の不足は `EnvironmentUnavailableError`、合成と資源の解放の失敗は `InferenceError`、中身のある text から音声が得られなかった時は `EmptyOutputError` になります。
 
-同梱 catalog は CustomVoice / Base、0.6B / 1.7B、Q4_K_M / Q8_0 の 8 pair を識別します。`pending` は record 未採用、`qualified` は pass record 採用、`failed` は fail record 採用です。catalog で識別できても pass record がない pair を `qualified` または `supported` とは表示しません。
+## モデルと重みの一覧
 
-| Model identifier | Mode | Talker GGUF | Codec GGUF | Qualified state | Evidence |
-|---|---|---|---|---|---|
-| `qwen3-tts-0.6b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-0.6b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-0.6b-customvoice-Q4_K_M--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-0.6b-customvoice-Q4_K_M--sm_120a.json) |
-| `qwen3-tts-0.6b-customvoice-Q8_0` | CustomVoice | `qwen-talker-0.6b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-0.6b-customvoice-Q8_0--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-0.6b-customvoice-Q8_0--sm_120a.json) |
-| `qwen3-tts-0.6b-base-Q4_K_M` | Base | `qwen-talker-0.6b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-0.6b-base-Q4_K_M--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-0.6b-base-Q4_K_M--sm_120a.json) |
-| `qwen3-tts-0.6b-base-Q8_0` | Base | `qwen-talker-0.6b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-0.6b-base-Q8_0--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-0.6b-base-Q8_0--sm_120a.json) |
-| `qwen3-tts-1.7b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-1.7b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-1.7b-customvoice-Q4_K_M--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-1.7b-customvoice-Q4_K_M--sm_120a.json) |
-| `qwen3-tts-1.7b-customvoice-Q8_0` | CustomVoice | `qwen-talker-1.7b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-1.7b-customvoice-Q8_0--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-1.7b-customvoice-Q8_0--sm_120a.json) |
-| `qwen3-tts-1.7b-base-Q4_K_M` | Base | `qwen-talker-1.7b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | qualified | [qwen3-tts-1.7b-base-Q4_K_M--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-1.7b-base-Q4_K_M--sm_120a.json) |
-| `qwen3-tts-1.7b-base-Q8_0` | Base | `qwen-talker-1.7b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | qualified | [qwen3-tts-1.7b-base-Q8_0--sm_120a.json](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-records/qwen3-tts-1.7b-base-Q8_0--sm_120a.json) |
+各行は talker と codec の組を示します。実機での確認結果は OS ごとに記載します。
 
-## source からの build
-
-開発者は、NVIDIA driver、CMake 3.31 以上、Ninja、gcc 14 の C/C++ compiler (`gcc-14` と `g++-14`) と、組織の private な recipe を読める `gh` の認証を用意します。CUDA 13.2 の build 用の部品は、Conan の consumer と lock が固定した `cuda-toolkit` から取得します。host の CUDA Toolkit は不要です。標準 wheel は開発用 repository の root の `uv build --wheel` で build します。依存の準備と native test は同 repository の `docs/development.md`、公開用の container の build は `docs/release.md` に従います。
+| OS | Model identifier | Mode | Talker GGUF | Codec GGUF | Qualified state | Evidence |
+|---|---|---|---|---|---|---|
+| Linux | `qwen3-tts-0.6b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-0.6b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Linux | `qwen3-tts-0.6b-customvoice-Q8_0` | CustomVoice | `qwen-talker-0.6b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Linux | `qwen3-tts-0.6b-base-Q4_K_M` | Base | `qwen-talker-0.6b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Linux | `qwen3-tts-0.6b-base-Q8_0` | Base | `qwen-talker-0.6b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Linux | `qwen3-tts-1.7b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-1.7b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Linux | `qwen3-tts-1.7b-customvoice-Q8_0` | CustomVoice | `qwen-talker-1.7b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Linux | `qwen3-tts-1.7b-base-Q4_K_M` | Base | `qwen-talker-1.7b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Linux | `qwen3-tts-1.7b-base-Q8_0` | Base | `qwen-talker-1.7b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Windows | `qwen3-tts-0.6b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-0.6b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Windows | `qwen3-tts-0.6b-customvoice-Q8_0` | CustomVoice | `qwen-talker-0.6b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Windows | `qwen3-tts-0.6b-base-Q4_K_M` | Base | `qwen-talker-0.6b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Windows | `qwen3-tts-0.6b-base-Q8_0` | Base | `qwen-talker-0.6b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Windows | `qwen3-tts-1.7b-customvoice-Q4_K_M` | CustomVoice | `qwen-talker-1.7b-customvoice-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Windows | `qwen3-tts-1.7b-customvoice-Q8_0` | CustomVoice | `qwen-talker-1.7b-customvoice-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
+| Windows | `qwen3-tts-1.7b-base-Q4_K_M` | Base | `qwen-talker-1.7b-base-Q4_K_M.gguf` | `qwen-tokenizer-12hz-Q4_K_M.gguf` | pending | — |
+| Windows | `qwen3-tts-1.7b-base-Q8_0` | Base | `qwen-talker-1.7b-base-Q8_0.gguf` | `qwen-tokenizer-12hz-Q8_0.gguf` | pending | — |
 
 ## 配布とライセンス
 
-distribution `speechflow-qwen3` は、一つの version に `py3-none-manylinux_2_28_x86_64` の wheel を一つ配布します。
+[PyPI](https://pypi.org/project/speechflow-qwen3/) では Linux 用の `py3-none-manylinux_2_28_x86_64` と
+Windows 用の `py3-none-win_amd64` の wheel を公開します。
 
-speechflow-qwen3 の code のライセンスは [MIT](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/LICENSE) です。wheel の `libqwen.so` に静的に link して同梱する CUDA runtime は、NVIDIA の End User License Agreement に従います。同梱する第三者の部品の license の全文は、wheel 内と [licenses/](https://github.com/sync-dev-org/speechflow-qwen3/tree/main/licenses) にあります。
+speechflow-qwen3 の code のライセンスは [MIT](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/LICENSE) です。
+同梱する第三者の部品のライセンスは wheel と [licenses/](https://github.com/sync-dev-org/speechflow-qwen3/tree/main/licenses) で確認できます。
