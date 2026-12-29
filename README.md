@@ -109,7 +109,7 @@ NPU の 0.6B CustomVoice Q8_0 で最初の音が届くまでの時間は、`inst
 TensorRT を Python の仮想環境に入れる場合は、次のコマンドで本体と一緒にインストールします。
 
 ```bash
-python -m pip install speechflow-qwen3 "tensoracle[tensorrt]>=3.7.2"
+python -m pip install speechflow-qwen3 "tensoracle[tensorrt]>=3.8.0"
 ```
 
 OS に TensorRT を入れる場合は、Linux で `libnvinfer.so.11`、Windows で `nvinfer_11.dll` を
@@ -120,7 +120,7 @@ OS に TensorRT を入れる場合は、Linux で `libnvinfer.so.11`、Windows �
 python -m pip install speechflow-qwen3
 ```
 
-どちらの手順でも pip が `speechflow>=0.22.0` と `tensoracle>=3.7.2` を入れます。
+どちらの手順でも pip が `speechflow>=0.22.0` と `tensoracle>=3.8.0` を入れます。
 tensoracle はホストの TensorRT を先に探し、読み込めない場合に pip で入れたものを使います。
 
 次のコマンドで、実際に読み込んだ TensorRT の場所と版を確認できます。
@@ -187,6 +187,7 @@ TensorRT と OpenVINO の `%USERPROFILE%\.cache` がそのパスに替わりま�
 
 RTX A6000 (48 GB) を一つのプロセスだけで使い、Linux (WSL2)、TensorRT 11.5、CPU 8 スレッド、`max_batch=1` で測った値です。
 GPU の世代、CPU、ストレージ、OS で変わります。
+表の値は 0.15.0 で測りました。0.18.0 の 1.7B CustomVoice では、初回の準備が約 30 秒長くなり、合成時間が約 5% 短くなります。
 
 | モデル | 初回の準備 | 保存後の準備 | 保存する容量 | GPU のメモリ | 最初の音まで | 合成時間 / 音声の長さ |
 |---|---:|---:|---:|---:|---:|---:|
