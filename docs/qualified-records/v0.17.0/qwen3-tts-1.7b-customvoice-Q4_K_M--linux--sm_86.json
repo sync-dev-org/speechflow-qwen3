@@ -1,0 +1,186 @@
+{
+  "artifact": {
+    "build_metadata": {
+      "abi_version": 2,
+      "build_type": "Release",
+      "conversion_version": null,
+      "exports": [
+        "sfq3_abi_version",
+        "sfq3_audio_free",
+        "sfq3_create",
+        "sfq3_defaults",
+        "sfq3_destroy",
+        "sfq3_last_error",
+        "sfq3_reference",
+        "sfq3_speaker_count",
+        "sfq3_speaker_name",
+        "sfq3_synthesize",
+        "sfq3_voice_free"
+      ],
+      "gpu_code": [],
+      "graph_version": null,
+      "schema_version": 3,
+      "sdk": {
+        "cuda-toolkit": "13.2.2#88d7e1a1f616683c782f333f1a5e3eaa",
+        "openvino": "2026.5.1@sync-dev-org#7e984e226ef00eefdd22e847c2feac7b",
+        "tensoracle": "3.7.2#60659a17692100c200b4a148c5b8e100",
+        "tensorrt": "11.2.1.2#4b0677061657f08744be52362f11ab31"
+      }
+    },
+    "core_wheel": "speechflow-0.22.0-py3-none-any.whl",
+    "core_wheel_sha256": "ecbff3e645ce6e74c0684fe49b742ee3bd8e8a56ba9017cabc51285f6e2e5004",
+    "module_import_path": "lib/python3.12/site-packages/speechflow/qwen3/__init__.py",
+    "module_wheel": "speechflow_qwen3-0.17.0-py3-none-manylinux_2_28_x86_64.whl",
+    "module_wheel_sha256": "3d28d9c60c7cefbac87702f1403bbe23a483d27ee0063bc7262d3e682c39f9bc",
+    "release_tag": "v0.17.0",
+    "repository": "sync-dev-org/speechflow-qwen3"
+  },
+  "environment": {
+    "core_version": "0.22.0",
+    "cuda_architecture": "sm_86",
+    "cuda_runtime": "13.4",
+    "glibc": "2.39",
+    "gpu_compute_capability": "8.6",
+    "gpu_count": 2,
+    "gpu_uuid": null,
+    "hardware": "NVIDIA RTX A6000",
+    "nvidia_driver": "616.92",
+    "os": "Linux x86_64; Ubuntu 24.04 / WSL2",
+    "physical_gpu_index": 1,
+    "python_version": "3.12.16",
+    "resolution": "normal",
+    "tensoracle": "3.8.0",
+    "tensorrt": "11.5.0"
+  },
+  "evidence": {
+    "checks": {
+      "audio_contract": {
+        "detail": "get and every stream chunk were 24 kHz mono writable finite float32 in [-1, 1]",
+        "status": "pass"
+      },
+      "cancellation": {
+        "detail": "consumer early close reached native cancellation and no later chunk was yielded",
+        "status": "pass"
+      },
+      "close": {
+        "detail": "aclose completed twice without error",
+        "status": "pass"
+      },
+      "configuration_diagnostic": {
+        "detail": "invalid option identified by ConfigurationError: Qwen3 seed must be a bool-free integer",
+        "status": "pass"
+      },
+      "get_audio": {
+        "detail": "get returned 71040 normalized samples",
+        "status": "pass"
+      },
+      "gpu_memory_measurement": {
+        "detail": "VRAM checkpoint samples=7, expected>=7, errors=0",
+        "status": "pass"
+      },
+      "host_boundary": {
+        "detail": "Linux x86_64; Ubuntu 24.04 / WSL2 matched sm_86 and driver minima",
+        "status": "pass"
+      },
+      "isolated_import": {
+        "detail": "module import=lib/python3.12/site-packages/speechflow/qwen3/__init__.py; distribution=speechflow-qwen3 0.17.0; wheel=speechflow_qwen3-0.17.0-py3-none-manylinux_2_28_x86_64.whl; prefix=active runtime",
+        "status": "pass"
+      },
+      "manifest_load": {
+        "detail": "manifest pair resolved talker=qwen-talker-1.7b-customvoice-Q4_K_M.gguf, codec=qwen-tokenizer-12hz-Q4_K_M.gguf",
+        "status": "pass"
+      },
+      "native_diagnostic": {
+        "detail": "native operation=sfq3_create; status=-3; diagnostic was non-empty",
+        "status": "pass"
+      },
+      "stream_complete": {
+        "detail": "stream terminated normally after 7 chunks",
+        "status": "pass"
+      },
+      "stream_first_chunk": {
+        "detail": "first chunk arrived with 1920 normalized samples",
+        "status": "pass"
+      },
+      "voice_contract": {
+        "detail": "selected built-in speaker=ryan; available=['serena', 'vivian', 'uncle_fu', 'ryan', 'aiden', 'ono_anna', 'sohee', 'eric', 'dylan']",
+        "status": "pass"
+      },
+      "warmup": {
+        "detail": "cold load completed once as qwen3-tts-1.7b-customvoice-Q4_K_M",
+        "status": "pass"
+      },
+      "warmup_idempotent": {
+        "detail": "second prepare completed without another native load",
+        "status": "pass"
+      }
+    },
+    "engine_cache": {
+      "cold_seconds": 198.43374095112085,
+      "engines": 4,
+      "reuse_seconds": 12.82807724410668,
+      "weights": 2
+    },
+    "measurements": {
+      "base_conditioning_seconds": null,
+      "cold_load_seconds": 12.82807724410668,
+      "gpu_memory": {
+        "baseline_mib": 1334.46875,
+        "errors": [],
+        "expected_sample_count": 7,
+        "peak_delta_mib": 4419.34765625,
+        "peak_total_mib": 5753.81640625,
+        "poll_interval_seconds": 0.0,
+        "sample_count": 7
+      },
+      "peak_rss_bytes": 3448315904,
+      "streaming": {
+        "audio_seconds": 2.96,
+        "samples": 71040,
+        "ttfa_seconds": 0.03245367994531989,
+        "wall_rtf": 0.21161570235759625,
+        "wall_seconds": 0.6263824789784849
+      },
+      "warm_get": {
+        "audio_seconds": 2.96,
+        "samples": 71040,
+        "trial_wall_seconds": [
+          0.6264524690341204,
+          0.5990323079749942,
+          0.6594509850256145
+        ],
+        "wall_rtf": 0.21226754076967672,
+        "wall_seconds": 0.628311920678243
+      }
+    },
+    "run_input": {
+      "build_type": "Release",
+      "concurrency": 1,
+      "language": "en",
+      "options": {
+        "max_new_tokens": 64,
+        "seed": 7
+      },
+      "reference": null,
+      "reference_text_modes": [],
+      "speaker": "ryan",
+      "text": "SpeechFlow full pair qualification.",
+      "trial_count": 3,
+      "warm_up": "model load completed before measured synthesis"
+    }
+  },
+  "executed_at": "2026-12-29T09:24:18+09:00",
+  "failure": null,
+  "model": {
+    "codec": "qwen-tokenizer-12hz-Q4_K_M.gguf",
+    "mode": "CustomVoice",
+    "model_id": "qwen3-tts-1.7b-customvoice-Q4_K_M",
+    "quantization": "Q4_K_M",
+    "size": "1.7B",
+    "talker": "qwen-talker-1.7b-customvoice-Q4_K_M.gguf"
+  },
+  "profile": "full-pair",
+  "run_id": "6530b26b3f21443db0c4cd39e7a7a114",
+  "schema_version": 4,
+  "status": "pass"
+}
