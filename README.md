@@ -1,8 +1,9 @@
 # speechflow-qwen3
 
 speechflow-qwen3 は Python から Qwen3-TTS で音声を合成する SpeechFlow のエンジンです。
-NVIDIA GPU と CPU では登録済みの声を使う CustomVoice と、参照音声から声を作る Clone を選べます。
-音声の合成には tensoracle を使い、NVIDIA GPU では TensorRT、CPU では OpenVINO で推論します。
+NVIDIA GPU、CPU、Intel の内蔵 GPU では、登録済みの声を使う CustomVoice と、参照音声から声を作る Clone を選べます。
+Intel NPU は CustomVoice に対応します。
+音声の合成には tensoracle を使い、NVIDIA GPU では TensorRT、CPU と Intel の内蔵 GPU、NPU では OpenVINO で推論します。
 
 ## 対応環境
 
@@ -13,6 +14,8 @@ NVIDIA GPU と CPU では登録済みの声を使う CustomVoice と、参照音
 
 - OpenVINO が対応する x86_64 の CPU では、0.6B と 1.7B の CustomVoice と Base（Clone）で Q8_0 と Q4_K_M を使えます。
   一度に合成できるのは 1 件です。
+- Windows の Intel 内蔵 GPU と NPU を使うには、OpenVINO が装置を認識する Intel ドライバーが必要です。
+  内蔵 GPU では CPU と同じ 8 組、NPU では 0.6B と 1.7B の CustomVoice の Q8_0 と Q4_K_M を使えます。
 - NVIDIA GPU を使う場合は、CUDA 13.2 以上に対応する NVIDIA ドライバーと TensorRT 11.2 以上 12 未満が必要です。
   推論用の engine を作るための builder resource も用意してください。
 
@@ -74,12 +77,39 @@ Q4_K_M と Q8_0 のうち、大きい方の値を載せています。
   AMD Ryzen Threadripper PRO 7955WX の 8 core では 0.8〜0.9 でした。
 - 時間は 5 秒以下の英語の文を `stream()` で合成した値です。メモリは、このプロセスが使った最大の量です。
 
+### Intel 内蔵 GPU または NPU で合成する場合
+
+Windows で、CPU の場合と同じ `python -m pip install "speechflow-qwen3[openvino]"` で OpenVINO を入れます。
+エンジンを作る時に内蔵 GPU は `device="intel-gpu"`、NPU は `device="intel-npu"` を渡します。
+どちらも同時に合成する件数は `max_batch=1` です。
+
+```python
+from speechflow.qwen3 import Qwen3CustomVoiceTTSEngine, qwen3_model
+
+source = qwen3_model("qwen3-tts-0.6b-customvoice-Q8_0").source("C:/models")
+engine = Qwen3CustomVoiceTTSEngine(source, device="intel-npu")
+```
+
+Windows の Intel Core Ultra 5 235 で、内蔵 GPU の 8 組と NPU の CustomVoice 4 組の合成を確認しました。
+同じ機械で測った準備時間、合成時間を音声の長さで割った値、プロセスの最大メモリ使用量の目安を示します。
+
+| 装置と合成条件 | 準備 | 合成時間 / 音声の長さ | メモリ |
+|---|---:|---:|---:|
+| Intel 内蔵 GPU、0.6B CustomVoice Q8_0 の短文 | 初回 38.0 秒、保存後 17.5 秒 | 1.44 | 4.6 GiB |
+| Intel NPU、0.6B CustomVoice Q8_0 の短文 | 初回 103.6 秒、保存後 11.5 秒 | 1.71 | 1.7 GiB |
+| Intel 内蔵 GPU、対応する 8 組 | 初回 40〜142 秒 | 1.34〜1.97 | 0.6B は 6.2 GiB、1.7B は 7.3 GiB |
+| Intel NPU、CustomVoice の 4 組 | 初回 100 秒以上。1.7B は 2 分を超える見込み | 1.71〜2.37 | 1.7B は 3.6 GiB |
+
+この機械では、どちらの装置も合成に音声の長さより時間がかかり、前もって作る音声に向きます。
+NPU の 0.6B CustomVoice Q8_0 で最初の音が届くまでの時間は、`instruct` なしで 0.51 秒、12 文の指示で 0.61 秒でした。
+40 文ほどの長い指示を初めて渡した時は、長い入力に使うモデルを作るため、一度だけ 1 分ほど待ちます。
+
 ### NVIDIA GPU で合成する場合
 
 TensorRT を Python の仮想環境に入れる場合は、次のコマンドで本体と一緒にインストールします。
 
 ```bash
-python -m pip install speechflow-qwen3 "tensoracle[tensorrt]>=3.7.1"
+python -m pip install speechflow-qwen3 "tensoracle[tensorrt]>=3.7.2"
 ```
 
 OS に TensorRT を入れる場合は、Linux で `libnvinfer.so.11`、Windows で `nvinfer_11.dll` を
@@ -90,7 +120,7 @@ OS に TensorRT を入れる場合は、Linux で `libnvinfer.so.11`、Windows �
 python -m pip install speechflow-qwen3
 ```
 
-どちらの手順でも pip が `speechflow>=0.22.0` と `tensoracle>=3.7.1` を入れます。
+どちらの手順でも pip が `speechflow>=0.22.0` と `tensoracle>=3.7.2` を入れます。
 tensoracle はホストの TensorRT を先に探し、読み込めない場合に pip で入れたものを使います。
 
 次のコマンドで、実際に読み込んだ TensorRT の場所と版を確認できます。
@@ -99,7 +129,7 @@ tensoracle はホストの TensorRT を先に探し、読み込めない場合�
 python -c "import tensoracle.tensorrt as trt; rt = trt.tensorrt_runtime(); print(rt.path, rt.version)"
 ```
 
-## GPU の動作確認
+## NVIDIA GPU の動作確認
 
 [動作確認記録](https://github.com/sync-dev-org/speechflow-qwen3/blob/main/docs/qualified-evidence.md) には、
 OS と版ごとに GPU、ドライバー、TensorRT、使用した wheel と合成結果を掲載します。
@@ -123,7 +153,8 @@ TensorRT が利用者の環境で推論用の engine を作るため、利用で
 [モデル一覧](#モデルと重みの一覧) で使うモデルを選び、同じ行の GGUF を二つ用意してください。
 モデルの重みは wheel に含まれません。
 
-`await engine.prepare()` は GGUF を照合し、重みを変換します。NVIDIA GPU では TensorRT の engine を、CPU では OpenVINO のモデルを作ります。
+`await engine.prepare()` は GGUF を照合し、重みを変換します。
+NVIDIA GPU では TensorRT の engine を、CPU と Intel の内蔵 GPU、NPU では OpenVINO のモデルを作ります。
 初回は時間がかかるため、合成を受け付ける前に呼び出してください。次の起動からは、
 保存した重みと engine またはモデルを再利用できます。保存先には書き込み権限と空き容量が必要です。
 

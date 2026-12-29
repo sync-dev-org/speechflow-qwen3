@@ -6,15 +6,20 @@
 OS、装置、model の行から JSON を開き、`artifact` の wheel 名と SHA-256、`environment` の
 OS 名と版、tensoracle の版、`evidence` の合成結果を確認できます。
 
-- NVIDIA GPU では、OS ごとに通常の依存解決で sm_120a の 8 組を確認します。
+- NVIDIA GPU では、OS と世代ごとに通常の依存解決で 8 組が揃った記録を掲載します。
   `environment` は GPU 名、driver と TensorRT の版を持ちます。GPU の世代の表は実行した世代を示します。
   TensorRT を使う版の wheel は独自の GPU カーネルを収めた cubin を同梱しません。
 - CPU の記録は `profile=cpu-pair` です。`environment.device` は `cpu`、`hardware` は CPU の名前、
   `cpu_threads` は推論用 thread の上限、`openvino` は実際に読み込んだ版です。
-  `warm_get.wall_rtf` は合成時間を音声の長さで割った値で、`streaming` に最初の音までの時間があります。
-  `measurements` のメモリ使用量はプロセスの `peak_rss_bytes` です。
+- Intel 内蔵 GPU と NPU の記録は `profile=openvino-pair` です。`environment.device` は
+  `intel-gpu` または `intel-npu`、`hardware` は OpenVINO が返す装置の正式名です。
+  Windows の版と、実際に読み込んだ OpenVINO と tensoracle の版を記録します。
+  内蔵 GPU は 8 組、NPU は CustomVoice の 4 組を対象とします。
 
-CPU では `evidence.measurements.streaming.buffer_s` が、最初の音を受け取ってから
+`warm_get.wall_rtf` は合成時間を音声の長さで割った値で、`streaming` に最初の音までの時間があります。
+`measurements` のメモリ使用量はプロセスの `peak_rss_bytes` です。
+
+OpenVINO を使う装置では `evidence.measurements.streaming.buffer_s` が、最初の音を受け取ってから
 途切れずに再生するために必要だった待ち時間を秒で示します。各 chunk の到着までの経過時間から、
 その直前までに届いた音声の長さを引きます。その最大値から最初の chunk の到着までの時間
 (`ttfa_seconds`) を引いた値が `buffer_s` です。たとえば最初の 1 秒分の音が届き、
