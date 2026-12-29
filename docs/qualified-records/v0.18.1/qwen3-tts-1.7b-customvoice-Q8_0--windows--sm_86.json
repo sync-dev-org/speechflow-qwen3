@@ -1,0 +1,186 @@
+{
+  "artifact": {
+    "build_metadata": {
+      "abi_version": 2,
+      "build_type": "Release",
+      "conversion_version": null,
+      "exports": [
+        "sfq3_abi_version",
+        "sfq3_audio_free",
+        "sfq3_create",
+        "sfq3_defaults",
+        "sfq3_destroy",
+        "sfq3_last_error",
+        "sfq3_reference",
+        "sfq3_speaker_count",
+        "sfq3_speaker_name",
+        "sfq3_synthesize",
+        "sfq3_voice_free"
+      ],
+      "gpu_code": [],
+      "graph_version": null,
+      "schema_version": 3,
+      "sdk": {
+        "cuda-toolkit": "13.2.2#88d7e1a1f616683c782f333f1a5e3eaa",
+        "openvino": "2026.5.1@sync-dev-org#7e984e226ef00eefdd22e847c2feac7b",
+        "tensoracle": "3.9.0#c49e562940a763f1db0b22ecc5e6eb7d",
+        "tensorrt": "11.2.1.2#4b0677061657f08744be52362f11ab31"
+      }
+    },
+    "core_wheel": "speechflow-0.22.0-py3-none-any.whl",
+    "core_wheel_sha256": "ecbff3e645ce6e74c0684fe49b742ee3bd8e8a56ba9017cabc51285f6e2e5004",
+    "module_import_path": "Lib/site-packages/speechflow/qwen3/__init__.py",
+    "module_wheel": "speechflow_qwen3-0.18.1-py3-none-win_amd64.whl",
+    "module_wheel_sha256": "bd0587fde65e7685f2abb5854098b85e0d8d912de6f4da104f1e8f49ec5376dd",
+    "release_tag": "v0.18.1",
+    "repository": "sync-dev-org/speechflow-qwen3"
+  },
+  "environment": {
+    "core_version": "0.22.0",
+    "cuda_architecture": "sm_86",
+    "cuda_runtime": "13.4",
+    "glibc": null,
+    "gpu_compute_capability": "8.6",
+    "gpu_count": 2,
+    "gpu_uuid": null,
+    "hardware": "NVIDIA RTX A6000",
+    "nvidia_driver": "616.92",
+    "os": "Windows AMD64; 10.0.22631",
+    "physical_gpu_index": 0,
+    "python_version": "3.12.9",
+    "resolution": "normal",
+    "tensoracle": "3.9.0",
+    "tensorrt": "11.5.0"
+  },
+  "evidence": {
+    "checks": {
+      "audio_contract": {
+        "detail": "get and every stream chunk were 24 kHz mono writable finite float32 in [-1, 1]",
+        "status": "pass"
+      },
+      "cancellation": {
+        "detail": "consumer early close reached native cancellation and no later chunk was yielded",
+        "status": "pass"
+      },
+      "close": {
+        "detail": "aclose completed twice without error",
+        "status": "pass"
+      },
+      "configuration_diagnostic": {
+        "detail": "invalid option identified by ConfigurationError: Qwen3 seed must be a bool-free integer",
+        "status": "pass"
+      },
+      "get_audio": {
+        "detail": "get returned 107520 normalized samples",
+        "status": "pass"
+      },
+      "gpu_memory_measurement": {
+        "detail": "VRAM checkpoint samples=7, expected>=7, errors=0",
+        "status": "pass"
+      },
+      "host_boundary": {
+        "detail": "Windows AMD64; 10.0.22631 matched sm_86 and driver minima",
+        "status": "pass"
+      },
+      "isolated_import": {
+        "detail": "module import=Lib/site-packages/speechflow/qwen3/__init__.py; distribution=speechflow-qwen3 0.18.1; wheel=speechflow_qwen3-0.18.1-py3-none-win_amd64.whl; prefix=active runtime",
+        "status": "pass"
+      },
+      "manifest_load": {
+        "detail": "manifest pair resolved talker=qwen-talker-1.7b-customvoice-Q8_0.gguf, codec=qwen-tokenizer-12hz-Q8_0.gguf",
+        "status": "pass"
+      },
+      "native_diagnostic": {
+        "detail": "native operation=sfq3_create; status=-3; diagnostic was non-empty",
+        "status": "pass"
+      },
+      "stream_complete": {
+        "detail": "stream terminated normally after 10 chunks",
+        "status": "pass"
+      },
+      "stream_first_chunk": {
+        "detail": "first chunk arrived with 1920 normalized samples",
+        "status": "pass"
+      },
+      "voice_contract": {
+        "detail": "selected built-in speaker=ryan; available=['serena', 'vivian', 'uncle_fu', 'ryan', 'aiden', 'ono_anna', 'sohee', 'eric', 'dylan']",
+        "status": "pass"
+      },
+      "warmup": {
+        "detail": "cold load completed once as qwen3-tts-1.7b-customvoice-Q8_0",
+        "status": "pass"
+      },
+      "warmup_idempotent": {
+        "detail": "second prepare completed without another native load",
+        "status": "pass"
+      }
+    },
+    "engine_cache": {
+      "cold_seconds": 151.8431927000638,
+      "engines": 4,
+      "reuse_seconds": 12.351917099906132,
+      "weights": 2
+    },
+    "measurements": {
+      "base_conditioning_seconds": null,
+      "cold_load_seconds": 12.351917099906132,
+      "gpu_memory": {
+        "baseline_mib": 21996.0,
+        "errors": [],
+        "expected_sample_count": 7,
+        "peak_delta_mib": 1787.34765625,
+        "peak_total_mib": 23783.34765625,
+        "poll_interval_seconds": 0.0,
+        "sample_count": 7
+      },
+      "peak_rss_bytes": 3236675584,
+      "streaming": {
+        "audio_seconds": 4.48,
+        "samples": 107520,
+        "ttfa_seconds": 0.052395000122487545,
+        "wall_rtf": 0.27313823660993614,
+        "wall_seconds": 1.223659300012514
+      },
+      "warm_get": {
+        "audio_seconds": 4.48,
+        "samples": 107520,
+        "trial_wall_seconds": [
+          1.1016687999945134,
+          1.2796897001098841,
+          1.4391981998924166
+        ],
+        "wall_rtf": 0.2842676116069058,
+        "wall_seconds": 1.273518899998938
+      }
+    },
+    "run_input": {
+      "build_type": "Release",
+      "concurrency": 1,
+      "language": "en",
+      "options": {
+        "max_new_tokens": 64,
+        "seed": 7
+      },
+      "reference": null,
+      "reference_text_modes": [],
+      "speaker": "ryan",
+      "text": "SpeechFlow full pair qualification.",
+      "trial_count": 3,
+      "warm_up": "model load completed before measured synthesis"
+    }
+  },
+  "executed_at": "2026-12-30T01:48:48+09:00",
+  "failure": null,
+  "model": {
+    "codec": "qwen-tokenizer-12hz-Q8_0.gguf",
+    "mode": "CustomVoice",
+    "model_id": "qwen3-tts-1.7b-customvoice-Q8_0",
+    "quantization": "Q8_0",
+    "size": "1.7B",
+    "talker": "qwen-talker-1.7b-customvoice-Q8_0.gguf"
+  },
+  "profile": "full-pair",
+  "run_id": "e15cf0fe512742a4856a5487574bad43",
+  "schema_version": 4,
+  "status": "pass"
+}
