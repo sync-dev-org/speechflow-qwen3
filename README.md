@@ -196,7 +196,10 @@ GPU の世代、CPU、ストレージ、OS で変わります。
 | 0.6B CustomVoice | 118 秒 | 5 秒 | 4.0 GB | 2,480 MiB | 26 ms | 0.14 |
 | 0.6B Base | 130 秒 | 5 秒 | 4.3 GB | 3,030 MiB | 64 ms | 0.16 |
 
-- Q4_K_M と Q8_0 は、どちらも読み込む時に FP16 へ広げるため、保存する容量と GPU のメモリはほぼ同じです。表には、測った中で大きい方の値を載せています。
+- 表には、Q4_K_M と Q8_0 のうち、測った中で大きい方の値を載せています。Q4_K_M は、読み込む時に重みを FP16 へ広げます。
+- 1.7B の Q8_0 は、`max_batch=1` で `sm_86`、`sm_89`、`sm_120` の GPU を使うと、重みの多くを 8 bit のまま読みます。
+  1.7B CustomVoice の Q8_0 は、合成時間 / 音声の長さが 0.12、保存する容量が 6.7 GB でした。
+  この二つの値は 0.19.5 の推論を RTX A6000、TensorRT 11.4 で測った物で、英語と日本語の短い 6 文を `get()` で合成し、engine を 6 回作り直した中央値です。
 - TensorRT は engine を作るたびに計算の候補を選び直すので、同じモデルでも、作り直すと合成時間が 1〜2 割変わることがあります。
 - 保存する容量は、変換した重みと engine の合計で、GGUF を含みません。モデルごとに別に保存します。
   準備を始める前に、使うモデルの分の空きを用意してください。
@@ -209,7 +212,7 @@ GPU の世代、CPU、ストレージ、OS で変わります。
 以下の例では Linux の `/models` に Q8_0 のファイルを置きます。
 Windows では `/models` を `C:/models` のようにドライブ名を含む絶対パスに置き換えてください。
 Q4_K_M を使う時は、モデルの識別子と talker、codec のファイル名のそれぞれで `Q8_0` を `Q4_K_M` に替えます。
-Q4_K_M は GGUF のファイルが小さい形式です。読み込んだ後の GPU のメモリは Q8_0 とほぼ同じなので、ファイルの大きさに制約がなければ Q8_0 を使ってください。
+Q4_K_M は GGUF のファイルが小さい形式です。読み込んだ後の GPU のメモリは Q8_0 より少なくならないので、ファイルの大きさに制約がなければ Q8_0 を使ってください。
 
 `Qwen3ModelSource` には talker GGUF と同じ quantization の codec GGUF の absolute path を渡します。constructor は path の構造だけを検査します。`await engine.prepare()` は wheel 同梱 `weights-manifest-v1.json` の basename、byte size、SHA-256 と weights を照合し、model の読み込みと短い試しの推論を行います。manifest の差し替えや照合 bypass はできません。weights のファイル自体が symbolic link の場合は受理しません。別の場所にある weights を使う時は、hard link かファイルのコピーを置いてください。
 
