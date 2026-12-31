@@ -168,6 +168,7 @@ TensorRT と OpenVINO の `%USERPROFILE%\.cache` がそのパスに替わりま�
 
 - GGUF の内容、変換方式の版、保存する数値の型が変わると、重みを変換し直します。
 - GPU の特性、OS、TensorRT の版、重み、ネットワークの版、入力の範囲が変わると、該当する engine を作り直します。
+  独自の GPU カーネルや TensorRT プラグインが変わった場合も、それを使う engine を作り直します。
   `max_batch` を変えた場合も、同時に処理できる件数に合わせて別の engine を作ります。
 - ドライバーを更新した後でも、保存した engine を再利用できる時があります。読み込みに失敗すると作り直します。
   再利用の条件は [tensoracle のキャッシュの説明](https://sync-dev-org.github.io/tensoracle/docs/#save-and-reuse-an-engine) を参照してください。
