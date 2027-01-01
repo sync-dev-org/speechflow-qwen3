@@ -109,7 +109,7 @@ NPU の 0.6B CustomVoice Q8_0 で最初の音が届くまでの時間は、`inst
 TensorRT を Python の仮想環境に入れる場合は、次のコマンドで本体と一緒にインストールします。
 
 ```bash
-python -m pip install speechflow-qwen3 "tensoracle[tensorrt]>=3.10.0"
+python -m pip install speechflow-qwen3 "tensoracle[tensorrt]>=3.11.0"
 ```
 
 OS に TensorRT を入れる場合は、Linux で `libnvinfer.so.11`、Windows で `nvinfer_11.dll` を
@@ -120,7 +120,7 @@ OS に TensorRT を入れる場合は、Linux で `libnvinfer.so.11`、Windows �
 python -m pip install speechflow-qwen3
 ```
 
-どちらの手順でも pip が `speechflow>=0.22.0` と `tensoracle>=3.10.0` を入れます。
+どちらの手順でも pip が `speechflow>=0.22.0` と `tensoracle>=3.11.0` を入れます。
 tensoracle はホストの TensorRT を先に探し、読み込めない場合に pip で入れたものを使います。
 
 次のコマンドで、実際に読み込んだ TensorRT の場所と版を確認できます。
@@ -188,13 +188,13 @@ TensorRT と OpenVINO の `%USERPROFILE%\.cache` がそのパスに替わりま�
 
 RTX A6000 (48 GB) を一つのプロセスだけで使い、Linux (WSL2)、TensorRT 11.5、CPU 8 スレッド、`max_batch=1` で測った値です。
 GPU の世代、CPU、ストレージ、OS で変わります。
-表の値は 0.19.5 で測りました。ほかの処理で混んでいるコンピューターでは、初回の準備に 2 倍以上かかることがありました。
+1.7B の Q8_0 の値は 0.19.9、ほかの値は 0.19.5 で測りました。ほかの処理で混んでいるコンピューターでは、初回の準備に 2 倍以上かかることがありました。
 
 | モデル | 形式 | 初回の準備 | 保存後の準備 | 保存する容量 | GPU のメモリ | 最初の音まで | 合成時間 / 音声の長さ |
 |---|---|---:|---:|---:|---:|---:|---:|
-| 1.7B CustomVoice | Q8_0 | 137 秒 | 10 秒 | 6.7 GB | 3,170 MiB | 22 ms | 0.12 |
+| 1.7B CustomVoice | Q8_0 | 97 秒 | 9 秒 | 6.7 GB | 3,400 MiB | 19 ms | 0.09 |
 | 1.7B CustomVoice | Q4_K_M | 139 秒 | 8 秒 | 8.1 GB | 4,550 MiB | 27 ms | 0.19 |
-| 1.7B Base | Q8_0 | 145 秒 | 11 秒 | 7.0 GB | 3,750 MiB | 69 ms | 0.14 |
+| 1.7B Base | Q8_0 | 111 秒 | 9 秒 | 7.0 GB | 3,950 MiB | 60 ms | 0.10 |
 | 1.7B Base | Q4_K_M | 158 秒 | 8 秒 | 8.5 GB | 5,100 MiB | 61 ms | 0.17 |
 | 0.6B CustomVoice | Q8_0 | 114 秒 | 5 秒 | 4.0 GB | 2,470 MiB | 23 ms | 0.11 |
 | 0.6B CustomVoice | Q4_K_M | 115 秒 | 4 秒 | 4.1 GB | 2,630 MiB | 26 ms | 0.14 |
@@ -203,7 +203,8 @@ GPU の世代、CPU、ストレージ、OS で変わります。
 
 - 合成時間を音声の長さで割った値は、小さいほど速いことを示します。0.12 なら、1 秒の音声を 0.12 秒で作ります。
 - Q8_0 は、`max_batch=1` で `sm_86`、`sm_89`、`sm_120` の GPU を使うと、重みを 8 bit のまま読んで計算します。
-  1.7B では重みの多くが、0.6B では一部がこの対象です。`max_batch` を 2 以上にした時は、FP16 へ広げます。
+  1.7B では重みの多くが、0.6B では一部がこの対象です。1.7B では、計算の一部を準備の時に済ませて GPU に置くので、
+  GPU のメモリをおよそ 280 MiB 多く使います。`max_batch` を 2 以上にした時は、FP16 へ広げます。
 - Q4_K_M は、読み込む時に重みを FP16 へ広げます。
 - TensorRT は engine を作るたびに計算の候補を選び直すので、同じモデルでも、作り直すと合成時間が 1〜2 割変わることがあります。
 - 保存する容量は、変換した重みと engine の合計で、GGUF を含みません。モデルごとに別に保存します。
