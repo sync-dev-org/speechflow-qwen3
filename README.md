@@ -81,6 +81,8 @@ Q4_K_M と Q8_0 のうち、大きい方の値を載せています。
 
 Windows で、CPU の場合と同じ `python -m pip install "speechflow-qwen3[openvino]"` で OpenVINO を入れます。
 エンジンを作る時に内蔵 GPU は `device="intel-gpu"`、NPU は `device="intel-npu"` を渡します。
+NPU を選ぶと、NPU が音の符号を生成し、CPU が 4 スレッドで波形を復元します。
+一括合成でも逐次合成でも、CPU が波形を復元している間に NPU は次の符号を生成します。
 どちらも同時に合成する件数は `max_batch=1` です。
 
 ```python
@@ -96,12 +98,14 @@ Windows の Intel Core Ultra 5 235 で、内蔵 GPU の 8 組と NPU の CustomV
 | 装置と合成条件 | 準備 | 合成時間 / 音声の長さ | メモリ |
 |---|---:|---:|---:|
 | Intel 内蔵 GPU、0.6B CustomVoice Q8_0 の短文 | 初回 38.0 秒、保存後 17.5 秒 | 1.44 | 4.6 GiB |
-| Intel NPU、0.6B CustomVoice Q8_0 の短文 | 初回 103.6 秒、保存後 11.5 秒 | 1.71 | 1.7 GiB |
+| Intel NPU、0.6B CustomVoice Q8_0 の短文 | 初回 82 秒、保存後 9.4 秒 | 0.87 | 4.3 GiB |
+| Intel NPU、1.7B CustomVoice Q8_0 の短文 | 初回 112 秒、保存後 20.6 秒 | 1.15 | 12.7 GiB |
 | Intel 内蔵 GPU、対応する 8 組 | 初回 40〜142 秒 | 1.34〜1.97 | 0.6B は 6.2 GiB、1.7B は 7.3 GiB |
-| Intel NPU、CustomVoice の 4 組 | 初回 96〜166 秒、保存後 12〜29 秒 | 1.71〜2.37 | 1.7B は 5.0 GiB |
+| Intel NPU、CustomVoice の 4 組 | 初回 82〜115 秒、保存後 9〜21 秒 | 0.87〜1.15 | 0.6B は 4.3 GiB、1.7B は 12.7 GiB |
 
-この機械では、どちらの装置も合成に音声の長さより時間がかかり、前もって作る音声に向きます。
-NPU の 0.6B CustomVoice Q8_0 で最初の音が届くまでの時間は、`instruct` なしで 0.51 秒、12 文の指示で 0.61 秒でした。
+この機械では、内蔵 GPU と、NPU の 1.7B は、合成に音声の長さより時間がかかり、前もって作る音声に向きます。
+NPU の 0.6B は、音声の長さより短い時間で合成を終えました。
+NPU の CustomVoice Q8_0 で最初の音が届くまでの時間は、`instruct` なしで、0.6B が 0.20 秒、1.7B が 0.24 秒でした。
 40 文ほどの長い指示を初めて渡した時は、長い入力に使うモデルを作るため、一度だけ 1 分ほど待ちます。
 
 ### NVIDIA GPU で合成する場合
@@ -299,7 +303,7 @@ CustomVoice と Clone の両方で、`get()` と `stream()` に `do_sample`、`t
 
 設定値は `Qwen3CustomVoiceTTSEngine.validate_options(top_p=0.8, language="ja")` や `Qwen3CloneTTSEngine.validate_options(seed=42)` のように、engine の構築や model の読み込みの前に検査できます。両 class method は渡された合成の設定値を同期で検査し、有効な値には `None` を返し、不正な値には合成時と同じ `ConfigurationError` を送出します。Clone の `reference_audio` は省略できます (`None` を含む)。`model` と `voice` の model に依存する照合は合成時に行います。
 
-両 engine の構築時には `codec_chunk_sec` を keyword argument として渡せます。正の有限数だけを受け付け、構築後に変更できません。この値は `get()` の buffered decode の chunk 幅に効き、streaming には効きません。sampling の引数と `codec_chunk_sec` を省くと、合成エンジンの既定値を使います。
+両 engine の構築時には `codec_chunk_sec` を keyword argument として渡せます。正の有限数だけを受け付け、構築後に変更できません。この値は `get()` の buffered decode の chunk 幅に効き、streaming には効きません。Intel NPU を選ぶと、`get()` で一度に復元する長さは最大 8 フレーム (0.64 秒) です。sampling の引数と `codec_chunk_sec` を省くと、合成エンジンの既定値を使います。
 
 CustomVoice と Clone の `get()` と `stream()` は、`max_new_tokens` を省略した場合 (`None` を含む)、合成の長さに `20 + 係数 × len(text)` frame の上限を設けます (1 frame = 80 ms)。ゆっくり話す指示にも対応できるよう、CustomVoice に `instruct` を渡すと、次の表の右列の係数を使います。
 
